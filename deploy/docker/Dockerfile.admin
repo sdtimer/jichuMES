@@ -1,0 +1,11 @@
+FROM maven:3.9.11-eclipse-temurin-8 AS build
+WORKDIR /build
+COPY Dev/mes-server ./Dev/mes-server
+WORKDIR /build/Dev/mes-server
+RUN mvn -T 1C -pl mes-admin -am clean package -DskipTests
+
+FROM eclipse-temurin:8u462-b08-jre
+WORKDIR /app
+COPY --from=build /build/Dev/mes-server/mes-admin/target/mes-admin.jar /app/mes-admin.jar
+EXPOSE 8080
+ENTRYPOINT ["java","-jar","/app/mes-admin.jar"]

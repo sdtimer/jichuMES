@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.production.mapper.MesWorkReportMapper">
+
+    <resultMap type="com.ruoyi.production.domain.MesWorkReport" id="MesWorkReportResult">
+        <id     property="id"            column="id"              />
+        <result property="reportCode"    column="report_code"     />
+        <result property="woId"          column="wo_id"           />
+        <result property="woCode"        column="wo_code"         />
+        <result property="lineId"        column="line_id"         />
+        <result property="shiftId"       column="shift_id"        />
+        <result property="operatorId"    column="operator_id"     />
+        <result property="operatorName"  column="operator_name"   />
+        <result property="reportType"    column="report_type"     />
+        <result property="outputQty"     column="output_qty"      />
+        <result property="goodQty"       column="good_qty"        />
+        <result property="defectQty"     column="defect_qty"      />
+        <result property="unit"          column="unit"            />
+        <result property="weight"        column="weight"          />
+        <result property="length"        column="length"          />
+        <result property="dataSource"    column="data_source"     />
+        <result property="reportTime"    column="report_time"     />
+        <result property="startTime"     column="start_time"      />
+        <result property="endTime"       column="end_time"        />
+        <result property="createBy"      column="create_by"       />
+        <result property="createTime"    column="create_time"     />
+        <result property="updateBy"      column="update_by"       />
+        <result property="updateTime"    column="update_time"     />
+        <result property="remark"        column="remark"          />
+    </resultMap>
+
+    <sql id="selectReportVo">
+        select id, report_code, wo_id, wo_code, line_id, shift_id,
+               operator_id, operator_name, report_type,
+               output_qty, good_qty, defect_qty, unit, weight, length,
+               data_source, report_time, start_time, end_time,
+               create_by, create_time, update_by, update_time, remark
+        from mes_work_report
+    </sql>
+
+    <select id="selectReportList" parameterType="com.ruoyi.production.domain.MesWorkReport" resultMap="MesWorkReportResult">
+        <include refid="selectReportVo"/>
+        <where>
+            del_flag = 0
+            <if test="reportCode != null and reportCode != ''">
+                AND report_code like concat('%', #{reportCode}, '%')
+            </if>
+            <if test="woId != null">
+                AND wo_id = #{woId}
+            </if>
+            <if test="woCode != null and woCode != ''">
+                AND wo_code like concat('%', #{woCode}, '%')
+            </if>
+            <if test="lineId != null">
+                AND line_id = #{lineId}
+            </if>
+            <if test="operatorId != null">
+                AND operator_id = #{operatorId}
+            </if>
+            <if test="reportType != null and reportType != ''">
+                AND report_type = #{reportType}
+            </if>
+            <if test="dataSource != null and dataSource != ''">
+                AND data_source = #{dataSource}
+            </if>
+            <if test="params.beginTime != null and params.beginTime != ''">
+                AND report_time &gt;= #{params.beginTime}
+            </if>
+            <if test="params.endTime != null and params.endTime != ''">
+                AND report_time &lt;= #{params.endTime}
+            </if>
+        </where>
+        order by report_time desc
+    </select>
+
+    <select id="selectReportById" parameterType="Long" resultMap="MesWorkReportResult">
+        <include refid="selectReportVo"/>
+        where id = #{id} and del_flag = 0
+    </select>
+
+    <select id="selectByWoId" parameterType="Long" resultMap="MesWorkReportResult">
+        <include refid="selectReportVo"/>
+        where wo_id = #{woId} and del_flag = 0
+        order by report_time
+    </select>
+
+    <select id="countByWoId" parameterType="Long" resultType="int">
+        select count(*) from mes_work_report
+        where wo_id = #{woId} and del_flag = 0
+    </select>
+
+    <insert id="insertReport" parameterType="com.ruoyi.production.domain.MesWorkReport" useGeneratedKeys="true" keyProperty="id">
+        insert into mes_work_report(
+            <if test="reportCode != null and reportCode != ''">report_code,</if>
+            <if test="woId != null">wo_id,</if>
+            <if test="woCode != null and woCode != ''">wo_code,</if>
+            <if test="lineId != null">line_id,</if>
+            <if test="shiftId != null">shift_id,</if>
+            <if test="operatorId != null">operator_id,</if>
+            <if test="operatorName != null and operatorName != ''">operator_name,</if>
+            <if test="reportType != null and reportType != ''">report_type,</if>
+            <if test="outputQty != null">output_qty,</if>
+            <if test="goodQty != null">good_qty,</if>
+            <if test="defectQty != null">defect_qty,</if>
+            <if test="unit != null and unit != ''">unit,</if>
+            <if test="weight != null">weight,</if>
+            <if test="length != null">length,</if>
+            <if test="dataSource != null and dataSource != ''">data_source,</if>
+            <if test="reportTime != null">report_time,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        )values(
+            <if test="reportCode != null and reportCode != ''">#{reportCode},</if>
+            <if test="woId != null">#{woId},</if>
+            <if test="woCode != null and woCode != ''">#{woCode},</if>
+            <if test="lineId != null">#{lineId},</if>
+            <if test="shiftId != null">#{shiftId},</if>
+            <if test="operatorId != null">#{operatorId},</if>
+            <if test="operatorName != null and operatorName != ''">#{operatorName},</if>
+            <if test="reportType != null and reportType != ''">#{reportType},</if>
+            <if test="outputQty != null">#{outputQty},</if>
+            <if test="goodQty != null">#{goodQty},</if>
+            <if test="defectQty != null">#{defectQty},</if>
+            <if test="unit != null and unit != ''">#{unit},</if>
+            <if test="weight != null">#{weight},</if>
+            <if test="length != null">#{length},</if>
+            <if test="dataSource != null and dataSource != ''">#{dataSource},</if>
+            <if test="reportTime != null">#{reportTime},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        )
+    </insert>
+
+    <update id="updateReport" parameterType="com.ruoyi.production.domain.MesWorkReport">
+        update mes_work_report
+        <set>
+            <if test="reportType != null and reportType != ''">report_type = #{reportType},</if>
+            <if test="outputQty != null">output_qty = #{outputQty},</if>
+            <if test="goodQty != null">good_qty = #{goodQty},</if>
+            <if test="defectQty != null">defect_qty = #{defectQty},</if>
+            <if test="weight != null">weight = #{weight},</if>
+            <if test="length != null">length = #{length},</if>
+            <if test="dataSource != null">data_source = #{dataSource},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="deleteReportByIds" parameterType="Long">
+        update mes_work_report set del_flag = 1 where id in
+        <foreach collection="array" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+</mapper>

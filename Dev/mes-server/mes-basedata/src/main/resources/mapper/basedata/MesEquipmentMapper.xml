@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.basedata.mapper.MesEquipmentMapper">
+
+    <resultMap type="com.ruoyi.basedata.domain.MesEquipment" id="MesEquipmentResult">
+        <id     property="id"            column="id"             />
+        <result property="equipCode"     column="equip_code"     />
+        <result property="equipName"     column="equip_name"     />
+        <result property="equipType"     column="equip_type"     />
+        <result property="lineId"        column="line_id"        />
+        <result property="lineName"      column="line_name"      />
+        <result property="workshopId"    column="workshop_id"    />
+        <result property="workshopName"  column="workshop_name"  />
+        <result property="brand"         column="brand"          />
+        <result property="model"         column="model"          />
+        <result property="serialNumber"  column="serial_number"  />
+        <result property="purchaseDate"  column="purchase_date"  />
+        <result property="installDate"   column="install_date"   />
+        <result property="status"        column="status"         />
+        <result property="sortOrder"     column="sort_order"     />
+        <result property="createBy"      column="create_by"      />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"      column="update_by"      />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"        column="remark"         />
+    </resultMap>
+
+    <sql id="selectEquipmentVo">
+        select e.id, e.equip_code, e.equip_name, e.equip_type,
+               e.line_id, l.line_name, e.workshop_id, w.workshop_name,
+               e.brand, e.model, e.serial_number, e.purchase_date, e.install_date,
+               e.status, e.sort_order, e.create_by, e.create_time, e.update_by, e.update_time, e.remark
+        from mes_equipment e
+        left join mes_production_line l on e.line_id = l.id
+        left join mes_workshop w on e.workshop_id = w.id
+    </sql>
+
+    <select id="selectEquipmentList" parameterType="com.ruoyi.basedata.domain.MesEquipment" resultMap="MesEquipmentResult">
+        <include refid="selectEquipmentVo"/>
+        <where>
+            e.del_flag = 0
+            <if test="equipCode != null and equipCode != ''">
+                AND e.equip_code like concat('%', #{equipCode}, '%')
+            </if>
+            <if test="equipName != null and equipName != ''">
+                AND e.equip_name like concat('%', #{equipName}, '%')
+            </if>
+            <if test="equipType != null and equipType != ''">
+                AND e.equip_type = #{equipType}
+            </if>
+            <if test="lineId != null">
+                AND e.line_id = #{lineId}
+            </if>
+            <if test="workshopId != null">
+                AND e.workshop_id = #{workshopId}
+            </if>
+            <if test="status != null">
+                AND e.status = #{status}
+            </if>
+        </where>
+        order by e.sort_order
+    </select>
+
+    <select id="selectEquipmentById" parameterType="Long" resultMap="MesEquipmentResult">
+        <include refid="selectEquipmentVo"/>
+        where e.id = #{id} and e.del_flag = 0
+    </select>
+
+    <select id="checkEquipCodeUnique" parameterType="String" resultMap="MesEquipmentResult">
+        select id, equip_code from mes_equipment
+        where equip_code = #{equipCode} and del_flag = 0 limit 1
+    </select>
+
+    <select id="countEquipmentByLineId" parameterType="Long" resultType="int">
+        select count(1) from mes_equipment where line_id = #{lineId} and del_flag = 0
+    </select>
+
+    <insert id="insertEquipment" parameterType="com.ruoyi.basedata.domain.MesEquipment" useGeneratedKeys="true" keyProperty="id">
+        insert into mes_equipment(
+            <if test="equipCode != null and equipCode != ''">equip_code,</if>
+            <if test="equipName != null and equipName != ''">equip_name,</if>
+            <if test="equipType != null and equipType != ''">equip_type,</if>
+            <if test="lineId != null">line_id,</if>
+            <if test="workshopId != null">workshop_id,</if>
+            <if test="brand != null and brand != ''">brand,</if>
+            <if test="model != null and model != ''">model,</if>
+            <if test="serialNumber != null and serialNumber != ''">serial_number,</if>
+            <if test="purchaseDate != null">purchase_date,</if>
+            <if test="installDate != null">install_date,</if>
+            <if test="status != null">status,</if>
+            <if test="sortOrder != null">sort_order,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        )values(
+            <if test="equipCode != null and equipCode != ''">#{equipCode},</if>
+            <if test="equipName != null and equipName != ''">#{equipName},</if>
+            <if test="equipType != null and equipType != ''">#{equipType},</if>
+            <if test="lineId != null">#{lineId},</if>
+            <if test="workshopId != null">#{workshopId},</if>
+            <if test="brand != null and brand != ''">#{brand},</if>
+            <if test="model != null and model != ''">#{model},</if>
+            <if test="serialNumber != null and serialNumber != ''">#{serialNumber},</if>
+            <if test="purchaseDate != null">#{purchaseDate},</if>
+            <if test="installDate != null">#{installDate},</if>
+            <if test="status != null">#{status},</if>
+            <if test="sortOrder != null">#{sortOrder},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        )
+    </insert>
+
+    <update id="updateEquipment" parameterType="com.ruoyi.basedata.domain.MesEquipment">
+        update mes_equipment
+        <set>
+            <if test="equipCode != null and equipCode != ''">equip_code = #{equipCode},</if>
+            <if test="equipName != null and equipName != ''">equip_name = #{equipName},</if>
+            <if test="equipType != null">equip_type = #{equipType},</if>
+            <if test="lineId != null">line_id = #{lineId},</if>
+            <if test="workshopId != null">workshop_id = #{workshopId},</if>
+            <if test="brand != null">brand = #{brand},</if>
+            <if test="model != null">model = #{model},</if>
+            <if test="serialNumber != null">serial_number = #{serialNumber},</if>
+            <if test="purchaseDate != null">purchase_date = #{purchaseDate},</if>
+            <if test="installDate != null">install_date = #{installDate},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="deleteEquipmentByIds" parameterType="Long">
+        update mes_equipment set del_flag = 1 where id in
+        <foreach collection="array" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+</mapper>

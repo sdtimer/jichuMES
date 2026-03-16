@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.basedata.mapper.MesShiftMapper">
+
+    <resultMap type="com.ruoyi.basedata.domain.MesShift" id="MesShiftResult">
+        <id     property="id"          column="id"           />
+        <result property="shiftCode"   column="shift_code"   />
+        <result property="shiftName"   column="shift_name"   />
+        <result property="startTime"   column="start_time"   />
+        <result property="endTime"     column="end_time"     />
+        <result property="crossDay"    column="cross_day"    />
+        <result property="status"      column="status"       />
+        <result property="sortOrder"   column="sort_order"   />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"  column="create_time"  />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"  column="update_time"  />
+        <result property="remark"      column="remark"       />
+    </resultMap>
+
+    <sql id="selectShiftVo">
+        select id, shift_code, shift_name, start_time, end_time, cross_day,
+               status, sort_order, create_by, create_time, update_by, update_time, remark
+        from mes_shift
+    </sql>
+
+    <select id="selectShiftList" parameterType="com.ruoyi.basedata.domain.MesShift" resultMap="MesShiftResult">
+        <include refid="selectShiftVo"/>
+        <where>
+            del_flag = 0
+            <if test="shiftCode != null and shiftCode != ''">
+                AND shift_code like concat('%', #{shiftCode}, '%')
+            </if>
+            <if test="shiftName != null and shiftName != ''">
+                AND shift_name like concat('%', #{shiftName}, '%')
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        order by sort_order
+    </select>
+
+    <select id="selectShiftAll" resultMap="MesShiftResult">
+        <include refid="selectShiftVo"/>
+        where del_flag = 0 order by sort_order
+    </select>
+
+    <select id="selectShiftById" parameterType="Long" resultMap="MesShiftResult">
+        <include refid="selectShiftVo"/>
+        where id = #{id} and del_flag = 0
+    </select>
+
+    <select id="checkShiftCodeUnique" parameterType="String" resultMap="MesShiftResult">
+        <include refid="selectShiftVo"/>
+        where shift_code = #{shiftCode} and del_flag = 0 limit 1
+    </select>
+
+    <insert id="insertShift" parameterType="com.ruoyi.basedata.domain.MesShift" useGeneratedKeys="true" keyProperty="id">
+        insert into mes_shift(
+            <if test="shiftCode != null and shiftCode != ''">shift_code,</if>
+            <if test="shiftName != null and shiftName != ''">shift_name,</if>
+            <if test="startTime != null and startTime != ''">start_time,</if>
+            <if test="endTime != null and endTime != ''">end_time,</if>
+            <if test="crossDay != null">cross_day,</if>
+            <if test="status != null">status,</if>
+            <if test="sortOrder != null">sort_order,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        )values(
+            <if test="shiftCode != null and shiftCode != ''">#{shiftCode},</if>
+            <if test="shiftName != null and shiftName != ''">#{shiftName},</if>
+            <if test="startTime != null and startTime != ''">#{startTime},</if>
+            <if test="endTime != null and endTime != ''">#{endTime},</if>
+            <if test="crossDay != null">#{crossDay},</if>
+            <if test="status != null">#{status},</if>
+            <if test="sortOrder != null">#{sortOrder},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        )
+    </insert>
+
+    <update id="updateShift" parameterType="com.ruoyi.basedata.domain.MesShift">
+        update mes_shift
+        <set>
+            <if test="shiftCode != null and shiftCode != ''">shift_code = #{shiftCode},</if>
+            <if test="shiftName != null and shiftName != ''">shift_name = #{shiftName},</if>
+            <if test="startTime != null and startTime != ''">start_time = #{startTime},</if>
+            <if test="endTime != null and endTime != ''">end_time = #{endTime},</if>
+            <if test="crossDay != null">cross_day = #{crossDay},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="deleteShiftByIds" parameterType="Long">
+        update mes_shift set del_flag = 1 where id in
+        <foreach collection="array" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+</mapper>

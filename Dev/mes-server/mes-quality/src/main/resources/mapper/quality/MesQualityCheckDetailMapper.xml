@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.quality.mapper.MesQualityCheckDetailMapper">
+
+    <resultMap type="com.ruoyi.quality.domain.MesQualityCheckDetail" id="MesQualityCheckDetailResult">
+        <id     property="id"           column="id"           />
+        <result property="checkId"      column="check_id"     />
+        <result property="itemName"     column="item_name"    />
+        <result property="itemResult"   column="item_result"  />
+        <result property="description"  column="description"  />
+        <result property="attachment"   column="attachment"    />
+        <result property="delFlag"      column="del_flag"     />
+        <result property="createBy"     column="create_by"    />
+        <result property="createTime"   column="create_time"  />
+        <result property="updateBy"     column="update_by"    />
+        <result property="updateTime"   column="update_time"  />
+    </resultMap>
+
+    <select id="selectByCheckId" parameterType="Long" resultMap="MesQualityCheckDetailResult">
+        select id, check_id, item_name, item_result, description, attachment,
+               del_flag, create_by, create_time, update_by, update_time
+        from mes_quality_check_detail
+        where check_id = #{checkId} and del_flag = 0
+        order by id asc
+    </select>
+
+    <insert id="insertDetail" parameterType="com.ruoyi.quality.domain.MesQualityCheckDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into mes_quality_check_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="checkId != null">check_id,</if>
+            <if test="itemName != null and itemName != ''">item_name,</if>
+            <if test="itemResult != null and itemResult != ''">item_result,</if>
+            <if test="description != null and description != ''">description,</if>
+            <if test="attachment != null and attachment != ''">attachment,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="checkId != null">#{checkId},</if>
+            <if test="itemName != null and itemName != ''">#{itemName},</if>
+            <if test="itemResult != null and itemResult != ''">#{itemResult},</if>
+            <if test="description != null and description != ''">#{description},</if>
+            <if test="attachment != null and attachment != ''">#{attachment},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <insert id="batchInsertDetails" parameterType="java.util.List">
+        insert into mes_quality_check_detail (check_id, item_name, item_result, description, attachment, create_by, create_time)
+        values
+        <foreach item="item" collection="list" separator=",">
+            (#{item.checkId}, #{item.itemName}, #{item.itemResult}, #{item.description}, #{item.attachment}, #{item.createBy}, sysdate())
+        </foreach>
+    </insert>
+
+    <update id="deleteByCheckId" parameterType="Long">
+        update mes_quality_check_detail set del_flag = 1 where check_id = #{checkId}
+    </update>
+
+    <update id="deleteByCheckIds" parameterType="Long">
+        update mes_quality_check_detail set del_flag = 1 where check_id in
+        <foreach item="checkId" collection="array" open="(" separator="," close=")">
+            #{checkId}
+        </foreach>
+    </update>
+
+</mapper>

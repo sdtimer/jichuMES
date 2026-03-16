@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>设备管理 | 联塑MES</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .filter-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .filter-select { padding: 6px 12px; border: 1px solid #E2E8F0; border-radius: 6px; font-size: 13px; background: white; outline: none; font-family: inherit; cursor: pointer; }
+    .filter-select:focus { border-color: #F97316; }
+    .equip-card { background: white; border: 1px solid #E2E8F0; border-radius: 10px; padding: 16px; transition: all 200ms; cursor: pointer; position: relative; }
+    .equip-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); transform: translateY(-1px); }
+    .equip-card .eq-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+    .equip-card .eq-icon-lg { width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+    .equip-card .eq-icon-lg svg { width: 22px; height: 22px; }
+    .equip-card .eq-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+    .equip-card .eq-code { font-size: 11px; color: #94A3B8; font-family: 'Fira Code', monospace; }
+    .equip-card .eq-meta { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #64748B; }
+    .equip-card .eq-meta-row { display: flex; align-items: center; gap: 4px; }
+    .equip-card .eq-meta-row svg { width: 12px; height: 12px; }
+    .equip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .stats-row { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 24px; }
+    @media (max-width: 1024px) { .stats-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><div class="logo">LS</div><div><h1>联塑 MES</h1><div class="subtitle">制造执行系统</div></div></div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-item"><i data-lucide="layout-dashboard"></i><span>生产看板</span></a>
+      <div class="nav-group"><div class="nav-group-header open" onclick="toggleMenu(this)"><i data-lucide="database"></i><span>基础数据管理</span><i data-lucide="chevron-right" class="arrow"></i></div>
+        <div class="nav-group-body open">
+          <a href="index.html" class="nav-item"><span>数据总览</span></a>
+          <a href="workshop.html" class="nav-item"><span>车间管理</span></a>
+          <a href="production-line.html" class="nav-item"><span>产线管理</span></a>
+          <a href="equipment.html" class="nav-item active"><span>设备管理</span></a>
+          <a href="shift.html" class="nav-item"><span>班次管理</span></a>
+          <a href="employee.html" class="nav-item"><span>员工管理</span></a>
+          <a href="material.html" class="nav-item"><span>物料管理</span></a>
+          <a href="relationship.html" class="nav-item"><span>关系总览</span></a>
+        </div>
+      </div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="clipboard-list"></i><span>生产计划</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="../生产计划/order.html" class="nav-item"><span>生产订单</span></a><a href="../生产计划/workorder.html" class="nav-item"><span>工单管理</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="play-circle"></i><span>生产执行</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="../生产执行/execution.html" class="nav-item"><span>生产操作</span></a><a href="../生产执行/report.html" class="nav-item"><span>报工记录</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="shield-check"></i><span>质量管理</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="#" class="nav-item"><span>质检记录</span></a><a href="#" class="nav-item"><span>异常管理</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="bar-chart-3"></i><span>数据分析</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="#" class="nav-item"><span>日产量报表</span></a><a href="#" class="nav-item"><span>月产量报表</span></a><a href="#" class="nav-item"><span>异常统计</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="settings"></i><span>系统管理</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="#" class="nav-item"><span>用户管理</span></a><a href="#" class="nav-item"><span>角色管理</span></a><a href="#" class="nav-item"><span>菜单管理</span></a><a href="#" class="nav-item"><span>字典管理</span></a></div></div>
+    </nav>
+    <div class="sidebar-footer"><div class="avatar">A</div><div class="user-info"><div class="user-name">Admin</div><div class="user-role">系统管理员</div></div></div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="breadcrumb">
+          <a href="index.html">首页</a><span class="sep">/</span>
+          <a href="workshop.html">二号挤出车间</a><span class="sep">/</span>
+          <a href="production-line.html">HDPE大口径管材线</a><span class="sep">/</span>
+          <span class="current">设备管理</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-primary btn-sm"><i data-lucide="plus"></i> 新增设备</button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- Filter Bar -->
+      <div class="card mb-4">
+        <div class="card-body" style="padding:12px 16px">
+          <div class="filter-bar">
+            <div class="search-box" style="width:200px"><i data-lucide="search"></i><input type="text" placeholder="搜索设备名称/编码..."></div>
+            <select class="filter-select" onchange="filterEquip()">
+              <option value="">全部车间</option>
+              <option value="WS001">一号挤出车间</option>
+              <option value="WS002" selected>二号挤出车间</option>
+              <option value="WS003">辅助车间</option>
+            </select>
+            <select class="filter-select" onchange="filterEquip()">
+              <option value="">全部产线</option>
+              <option value="PL005" selected>PL005 HDPE大口径管材线</option>
+              <option value="PL006">PL006 HDPE小口径盘管线</option>
+              <option value="PL007">PL007 PPR双管产线</option>
+              <option value="PL008">PL008 PERT地暖管产线</option>
+            </select>
+            <select class="filter-select">
+              <option value="">全部类型</option>
+              <option>EXTRUDER</option><option>PIPE_HEAD</option><option>VACUUM_TANK</option>
+              <option>COOLING_TANK</option><option>HAUL_OFF</option><option>CUTTER</option>
+              <option>MELT_COOLER</option><option>STACKER</option><option>COILER</option>
+              <option>PACKING</option><option>PRINTER</option><option>SOCKETING</option>
+            </select>
+            <select class="filter-select">
+              <option value="">全部状态</option>
+              <option value="1">正常</option>
+              <option value="0">停用</option>
+            </select>
+            <button class="btn btn-ghost btn-sm"><i data-lucide="x"></i> 清除筛选</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="stats-row">
+        <div class="card">
+          <div class="card-header"><h3><i data-lucide="pie-chart" style="width:16px;height:16px"></i> 设备类型分布 (当前筛选: PL005)</h3></div>
+          <div class="card-body"><canvas id="typeChart" height="200"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3><i data-lucide="info" style="width:16px;height:16px"></i> 筛选统计</h3></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F1F5F9"><span class="text-muted">设备总数</span><span style="font-weight:600;font-size:18px">8</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F1F5F9"><span class="text-muted">正常运行</span><span style="font-weight:600;color:#22C55E">8</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F1F5F9"><span class="text-muted">停用</span><span style="font-weight:600;color:#EF4444">0</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F1F5F9"><span class="text-muted">品牌</span><span style="font-weight:600">Liansu</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0"><span class="text-muted">所属产线</span><span style="font-weight:600">HDPE大口径管材线</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Equipment Grid -->
+      <div class="flex items-center justify-between mb-4">
+        <div style="font-size:15px;font-weight:600">PL005 · HDPE大口径管材线 — 设备列表 (8台)</div>
+        <div class="flex gap-2">
+          <button class="btn btn-ghost btn-sm" id="viewGrid" onclick="setView('grid')" style="background:#FFF7ED;color:#F97316"><i data-lucide="grid-3x3"></i></button>
+          <button class="btn btn-ghost btn-sm" id="viewList" onclick="setView('list')"><i data-lucide="list"></i></button>
+        </div>
+      </div>
+
+      <!-- Grid View -->
+      <div class="equip-grid" id="gridView">
+        <div class="equip-card">
+          <div class="eq-header">
+            <div class="eq-icon-lg" style="background:#FFF7ED;color:#F97316"><i data-lucide="cog"></i></div>
+            <span class="badge badge-success">正常</span>
+          </div>
+          <div class="eq-title">HDPE单螺杆挤出机</div>
+          <div class="eq-code">EQ-PL005-01 · EXTRUDER</div>
+          <div class="eq-meta" style="margin-top:10px">
+            <div class="eq-meta-row"><i data-lucide="tag"></i> Liansu · LSDJ-150</div>
+            <div class="eq-meta-row"><i data-lucide="info"></i> 单螺杆, φ150mm, 大口径PE管专用</div>
+          </div>
+        </div>
+        <div class="equip-card">
+          <div class="eq-header">
+            <div class="eq-icon-lg" style="background:#EFF6FF;color:#3B82F6"><i data-lucide="thermometer"></i></div>
+            <span class="badge badge-success">正常</span>
+          </div>
+          <div class="eq-title">熔体冷却器</div>
+          <div class="eq-code">EQ-PL005-02 · MELT_COOLER</div>
+          <div class="eq-meta" style="margin-top:10px">
+            <div class="eq-meta-row"><i data-lucide="tag"></i> Liansu · LSRL-150</div>
+            <div class="eq-meta-row"><i data-lucide="info"></i> 降低熔体温度提高产能</div>
+          </div>
+        </div>
+        <div class="equip-card">
+          <div class="eq-header">
+            <div class="eq-icon-lg" style="background:#F0FDF4;color:#22C55E"><i data-lucide="circle-dot"></i></div>
+            <span class="badge badge-success">正常</span>
+          </div>
+          <div class="eq-title">HDPE管材模头</div>
+          <div class="eq-code">EQ-PL005-03 · PIPE_HEAD</div>
+          <div class="eq-meta" style="margin-top:10px">
+            <div class="eq-meta-row"><i data-lucide="tag"></i> Liansu · LSMT-2000H</div>
+            <div class="eq-meta-row"><i data-lucide="info"></i> φ50-φ2000mm</div>
+          </div>
+        </div>
+        <div class="equip-card">
+          <div class="eq-header">
+            <div class="eq-icon-lg" style="background:#FAF5FF;color:#A855F7"><i data-lucide="box"></i></div>
+            <span class="badge badge-success">正常</span>
+          </div>
+          <div class="eq-title">真空定径水箱</div>
+          <div class="eq-code">EQ-PL005-04 · VACUUM_TANK</div>
+          <div class="eq-meta" style="margin-top:10px">
+            <div class="eq-meta-row"><i data-lucide="tag"></i> Liansu · LSZK-2000</div>
+            <div class="eq-meta-row"><i data-lucide="info"></i> 大口径专用</div>
+          </div>
+        </div>
+        <div class="equip-card">
+          <div class="eq-header">
+            <div class="eq-icon-lg" style="background:#EFF6FF;color:#3B82F6"><i data-lucide="droplets"></i></div>
+            <span class="badge badge-success">正常</span>
+          </div>
+          <div class="eq-title">喷淋冷却水箱</div>
+          <div class="eq-code">EQ-PL005-05 · COOLING_TANK</div>
+          <div class="eq-meta" style="margin-top:10px">
+            <div class="eq-meta-row"><i data-lucide="tag"></i> Liansu · LSPL-12000</div>
+            <div class="eq-meta-row"><i data-lucide="info"></i> 12m, 多段冷却</div>
+          </div>
+        </div>
+        <div class="equip-card">
+          <div class="eq-header">
+            <div class="eq-icon-lg" style="background:#FFFBEB;color:#D97706"><i data-lucide="move-horizontal"></i></div>
+            <span class="badge badge-success">正常</span>
+          </div>
+          <div class="eq-title">多履带牵引机</div>
+          <div class="eq-code">EQ-PL005-06 · HAUL_OFF</div>
+          <div class="eq-meta" style="margin-top:10px">
+            <div class="eq-meta-row"><i data-lucide="tag"></i> Liansu · LSQY-2000</div>
+            <div class="eq-meta-row"><i data-lucide="info"></i> 大口径管牵引</div>
+          </div>
+        </div>
+        <div class="equip-card">
+          <div class="eq-header">
+            <div class="eq-icon-lg" style="background:#FEF2F2;color:#EF4444"><i data-lucide="scissors"></i></div>
+            <span class="badge badge-success">正常</span>
+          </div>
+          <div class="eq-title">无屑切割机</div>
+          <div class="eq-code">EQ-PL005-07 · CUTTER</div>
+          <div class="eq-meta" style="margin-top:10px">
+            <div class="eq-meta-row"><i data-lucide="tag"></i> Liansu · LSQG-2000</div>
+            <div class="eq-meta-row"><i data-lucide="info"></i> 大口径管切割</div>
+          </div>
+        </div>
+        <div class="equip-card">
+          <div class="eq-header">
+            <div class="eq-icon-lg" style="background:#F1F5F9;color:#64748B"><i data-lucide="flip-vertical"></i></div>
+            <span class="badge badge-success">正常</span>
+          </div>
+          <div class="eq-title">翻管架</div>
+          <div class="eq-code">EQ-PL005-08 · STACKER</div>
+          <div class="eq-meta" style="margin-top:10px">
+            <div class="eq-meta-row"><i data-lucide="tag"></i> Liansu · LSFG-2000</div>
+            <div class="eq-meta-row"><i data-lucide="info"></i> Pipe Tilter/Stacker</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table View (hidden by default) -->
+      <div class="card" id="listView" style="display:none">
+        <div class="card-body" style="padding:0">
+          <table class="data-table">
+            <thead><tr><th>编码</th><th>名称</th><th>类型</th><th>品牌</th><th>型号</th><th>产线</th><th>车间</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td class="font-mono">EQ-PL005-01</td><td>HDPE单螺杆挤出机</td><td><span class="badge badge-slate">EXTRUDER</span></td><td>Liansu</td><td class="font-mono">LSDJ-150</td><td>HDPE大口径管材线</td><td>二号挤出车间</td><td><span class="badge badge-success">正常</span></td><td><button class="btn btn-ghost btn-sm"><i data-lucide="edit" style="width:14px;height:14px"></i></button><button class="btn btn-ghost btn-sm" style="color:#EF4444"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button></td></tr>
+              <tr><td class="font-mono">EQ-PL005-02</td><td>熔体冷却器</td><td><span class="badge badge-slate">MELT_COOLER</span></td><td>Liansu</td><td class="font-mono">LSRL-150</td><td>HDPE大口径管材线</td><td>二号挤出车间</td><td><span class="badge badge-success">正常</span></td><td><button class="btn btn-ghost btn-sm"><i data-lucide="edit" style="width:14px;height:14px"></i></button><button class="btn btn-ghost btn-sm" style="color:#EF4444"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button></td></tr>
+              <tr><td class="font-mono">EQ-PL005-03</td><td>HDPE管材模头</td><td><span class="badge badge-slate">PIPE_HEAD</span></td><td>Liansu</td><td class="font-mono">LSMT-2000H</td><td>HDPE大口径管材线</td><td>二号挤出车间</td><td><span class="badge badge-success">正常</span></td><td><button class="btn btn-ghost btn-sm"><i data-lucide="edit" style="width:14px;height:14px"></i></button><button class="btn btn-ghost btn-sm" style="color:#EF4444"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button></td></tr>
+              <tr><td class="font-mono">EQ-PL005-04</td><td>真空定径水箱</td><td><span class="badge badge-slate">VACUUM_TANK</span></td><td>Liansu</td><td class="font-mono">LSZK-2000</td><td>HDPE大口径管材线</td><td>二号挤出车间</td><td><span class="badge badge-success">正常</span></td><td><button class="btn btn-ghost btn-sm"><i data-lucide="edit" style="width:14px;height:14px"></i></button><button class="btn btn-ghost btn-sm" style="color:#EF4444"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button></td></tr>
+              <tr><td class="font-mono">EQ-PL005-05</td><td>喷淋冷却水箱</td><td><span class="badge badge-slate">COOLING_TANK</span></td><td>Liansu</td><td class="font-mono">LSPL-12000</td><td>HDPE大口径管材线</td><td>二号挤出车间</td><td><span class="badge badge-success">正常</span></td><td><button class="btn btn-ghost btn-sm"><i data-lucide="edit" style="width:14px;height:14px"></i></button><button class="btn btn-ghost btn-sm" style="color:#EF4444"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button></td></tr>
+              <tr><td class="font-mono">EQ-PL005-06</td><td>多履带牵引机</td><td><span class="badge badge-slate">HAUL_OFF</span></td><td>Liansu</td><td class="font-mono">LSQY-2000</td><td>HDPE大口径管材线</td><td>二号挤出车间</td><td><span class="badge badge-success">正常</span></td><td><button class="btn btn-ghost btn-sm"><i data-lucide="edit" style="width:14px;height:14px"></i></button><button class="btn btn-ghost btn-sm" style="color:#EF4444"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button></td></tr>
+              <tr><td class="font-mono">EQ-PL005-07</td><td>无屑切割机</td><td><span class="badge badge-slate">CUTTER</span></td><td>Liansu</td><td class="font-mono">LSQG-2000</td><td>HDPE大口径管材线</td><td>二号挤出车间</td><td><span class="badge badge-success">正常</span></td><td><button class="btn btn-ghost btn-sm"><i data-lucide="edit" style="width:14px;height:14px"></i></button><button class="btn btn-ghost btn-sm" style="color:#EF4444"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button></td></tr>
+              <tr><td class="font-mono">EQ-PL005-08</td><td>翻管架</td><td><span class="badge badge-slate">STACKER</span></td><td>Liansu</td><td class="font-mono">LSFG-2000</td><td>HDPE大口径管材线</td><td>二号挤出车间</td><td><span class="badge badge-success">正常</span></td><td><button class="btn btn-ghost btn-sm"><i data-lucide="edit" style="width:14px;height:14px"></i></button><button class="btn btn-ghost btn-sm" style="color:#EF4444"><i data-lucide="trash-2" style="width:14px;height:14px"></i></button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+lucide.createIcons();
+function toggleMenu(header) { header.classList.toggle('open'); header.nextElementSibling.classList.toggle('open'); }
+
+new Chart(document.getElementById('typeChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['EXTRUDER', 'MELT_COOLER', 'PIPE_HEAD', 'VACUUM_TANK', 'COOLING_TANK', 'HAUL_OFF', 'CUTTER', 'STACKER'],
+    datasets: [{
+      data: [1, 1, 1, 1, 1, 1, 1, 1],
+      backgroundColor: ['#F97316','#3B82F6','#22C55E','#A855F7','#3B82F6','#D97706','#EF4444','#64748B'],
+      borderWidth: 2, borderColor: '#fff'
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'right', labels: { font: { family: 'Fira Code', size: 11 }, padding: 8 }}}
+  }
+});
+
+function setView(mode) {
+  document.getElementById('gridView').style.display = mode === 'grid' ? 'grid' : 'none';
+  document.getElementById('listView').style.display = mode === 'list' ? 'block' : 'none';
+  document.getElementById('viewGrid').style.background = mode === 'grid' ? '#FFF7ED' : '';
+  document.getElementById('viewGrid').style.color = mode === 'grid' ? '#F97316' : '';
+  document.getElementById('viewList').style.background = mode === 'list' ? '#FFF7ED' : '';
+  document.getElementById('viewList').style.color = mode === 'list' ? '#F97316' : '';
+  lucide.createIcons();
+}
+function filterEquip() { /* prototype only */ }
+</script>
+</body>
+</html>

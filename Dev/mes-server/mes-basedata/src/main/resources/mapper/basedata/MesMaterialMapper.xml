@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.basedata.mapper.MesMaterialMapper">
+
+    <resultMap type="com.ruoyi.basedata.domain.MesMaterial" id="MesMaterialResult">
+        <id     property="id"                   column="id"                     />
+        <result property="materialCode"         column="material_code"          />
+        <result property="materialName"         column="material_name"          />
+        <result property="materialType"         column="material_type"          />
+        <result property="materialBroadCode"    column="material_broad_code"    />
+        <result property="materialBroad"        column="material_broad"         />
+        <result property="category"             column="category"               />
+        <result property="productSeries"        column="product_series"         />
+        <result property="spec"                 column="spec"                   />
+        <result property="unit"                 column="unit"                   />
+        <result property="upperLimit"           column="upper_limit"            />
+        <result property="lowerLimit"           column="lower_limit"            />
+        <result property="standardMeterWeight"  column="standard_meter_weight"  />
+        <result property="packingWeight"        column="packing_weight"         />
+        <result property="status"               column="status"                 />
+        <result property="sortOrder"            column="sort_order"             />
+        <result property="erpSyncTime"          column="erp_sync_time"          />
+        <result property="erpCode"              column="erp_code"               />
+        <result property="createBy"             column="create_by"              />
+        <result property="createTime"           column="create_time"            />
+        <result property="updateBy"             column="update_by"              />
+        <result property="updateTime"           column="update_time"            />
+        <result property="remark"               column="remark"                 />
+    </resultMap>
+
+    <sql id="selectMaterialVo">
+        select id, material_code, material_name, material_type, material_broad_code, material_broad,
+               category, product_series, spec, unit, upper_limit, lower_limit,
+               standard_meter_weight, packing_weight, status, sort_order,
+               erp_sync_time, erp_code, create_by, create_time, update_by, update_time, remark
+        from mes_material
+    </sql>
+
+    <select id="selectMaterialList" parameterType="com.ruoyi.basedata.domain.MesMaterial" resultMap="MesMaterialResult">
+        <include refid="selectMaterialVo"/>
+        <where>
+            del_flag = 0
+            <if test="materialCode != null and materialCode != ''">
+                AND material_code like concat('%', #{materialCode}, '%')
+            </if>
+            <if test="materialName != null and materialName != ''">
+                AND material_name like concat('%', #{materialName}, '%')
+            </if>
+            <if test="materialType != null and materialType != ''">
+                AND material_type = #{materialType}
+            </if>
+            <if test="category != null and category != ''">
+                AND category = #{category}
+            </if>
+            <if test="productSeries != null and productSeries != ''">
+                AND product_series = #{productSeries}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        order by sort_order
+    </select>
+
+    <select id="selectMaterialById" parameterType="Long" resultMap="MesMaterialResult">
+        <include refid="selectMaterialVo"/>
+        where id = #{id} and del_flag = 0
+    </select>
+
+    <select id="checkMaterialCodeUnique" parameterType="String" resultMap="MesMaterialResult">
+        <include refid="selectMaterialVo"/>
+        where material_code = #{materialCode} and del_flag = 0 limit 1
+    </select>
+
+    <insert id="insertMaterial" parameterType="com.ruoyi.basedata.domain.MesMaterial" useGeneratedKeys="true" keyProperty="id">
+        insert into mes_material(
+            <if test="materialCode != null and materialCode != ''">material_code,</if>
+            <if test="materialName != null and materialName != ''">material_name,</if>
+            <if test="materialType != null and materialType != ''">material_type,</if>
+            <if test="materialBroadCode != null and materialBroadCode != ''">material_broad_code,</if>
+            <if test="materialBroad != null and materialBroad != ''">material_broad,</if>
+            <if test="category != null and category != ''">category,</if>
+            <if test="productSeries != null and productSeries != ''">product_series,</if>
+            <if test="spec != null and spec != ''">spec,</if>
+            <if test="unit != null and unit != ''">unit,</if>
+            <if test="upperLimit != null">upper_limit,</if>
+            <if test="lowerLimit != null">lower_limit,</if>
+            <if test="standardMeterWeight != null">standard_meter_weight,</if>
+            <if test="packingWeight != null">packing_weight,</if>
+            <if test="status != null">status,</if>
+            <if test="sortOrder != null">sort_order,</if>
+            <if test="erpCode != null and erpCode != ''">erp_code,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        )values(
+            <if test="materialCode != null and materialCode != ''">#{materialCode},</if>
+            <if test="materialName != null and materialName != ''">#{materialName},</if>
+            <if test="materialType != null and materialType != ''">#{materialType},</if>
+            <if test="materialBroadCode != null and materialBroadCode != ''">#{materialBroadCode},</if>
+            <if test="materialBroad != null and materialBroad != ''">#{materialBroad},</if>
+            <if test="category != null and category != ''">#{category},</if>
+            <if test="productSeries != null and productSeries != ''">#{productSeries},</if>
+            <if test="spec != null and spec != ''">#{spec},</if>
+            <if test="unit != null and unit != ''">#{unit},</if>
+            <if test="upperLimit != null">#{upperLimit},</if>
+            <if test="lowerLimit != null">#{lowerLimit},</if>
+            <if test="standardMeterWeight != null">#{standardMeterWeight},</if>
+            <if test="packingWeight != null">#{packingWeight},</if>
+            <if test="status != null">#{status},</if>
+            <if test="sortOrder != null">#{sortOrder},</if>
+            <if test="erpCode != null and erpCode != ''">#{erpCode},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        )
+    </insert>
+
+    <update id="updateMaterial" parameterType="com.ruoyi.basedata.domain.MesMaterial">
+        update mes_material
+        <set>
+            <if test="materialCode != null and materialCode != ''">material_code = #{materialCode},</if>
+            <if test="materialName != null and materialName != ''">material_name = #{materialName},</if>
+            <if test="materialType != null">material_type = #{materialType},</if>
+            <if test="materialBroadCode != null">material_broad_code = #{materialBroadCode},</if>
+            <if test="materialBroad != null">material_broad = #{materialBroad},</if>
+            <if test="category != null">category = #{category},</if>
+            <if test="productSeries != null">product_series = #{productSeries},</if>
+            <if test="spec != null">spec = #{spec},</if>
+            <if test="unit != null">unit = #{unit},</if>
+            <if test="upperLimit != null">upper_limit = #{upperLimit},</if>
+            <if test="lowerLimit != null">lower_limit = #{lowerLimit},</if>
+            <if test="standardMeterWeight != null">standard_meter_weight = #{standardMeterWeight},</if>
+            <if test="packingWeight != null">packing_weight = #{packingWeight},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="erpCode != null">erp_code = #{erpCode},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="deleteMaterialByIds" parameterType="Long">
+        update mes_material set del_flag = 1 where id in
+        <foreach collection="array" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <select id="countOrderRefsByMaterialId" parameterType="Long" resultType="int">
+        select count(*)
+        from mes_production_order
+        where material_id = #{materialId}
+          and del_flag = 0
+    </select>
+
+    <select id="countWorkOrderRefsByMaterialId" parameterType="Long" resultType="int">
+        select count(*)
+        from mes_work_order
+        where material_id = #{materialId}
+          and del_flag = 0
+    </select>
+
+</mapper>

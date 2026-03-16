@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>关系总览 | 联塑MES</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .cascade-layout{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;min-height:500px}
+    .cascade-col{display:flex;flex-direction:column}
+    .cascade-col-header{padding:12px 16px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px 10px 0 0;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;color:#64748B}
+    .cascade-col-header svg{width:18px;height:18px}
+    .cascade-col-header .count{margin-left:auto;background:#E2E8F0;color:#64748B;padding:1px 8px;border-radius:99px;font-size:12px}
+    .cascade-col-body{flex:1;border:1px solid #E2E8F0;border-top:none;border-radius:0 0 10px 10px;padding:8px;overflow-y:auto;max-height:520px;background:white}
+    .cascade-item{padding:10px 12px;border-radius:8px;cursor:pointer;transition:all 200ms;display:flex;align-items:center;gap:10px;font-size:13px;border:1px solid transparent}
+    .cascade-item:hover{background:#F8FAFC;border-color:#E2E8F0}
+    .cascade-item.selected{background:#FFF7ED;border-color:#F97316;color:#EA580C;font-weight:500}
+    .cascade-item .ci-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .cascade-item .ci-icon svg{width:16px;height:16px}
+    .cascade-item .ci-info{flex:1;min-width:0}
+    .cascade-item .ci-name{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .cascade-item .ci-sub{font-size:11px;color:#94A3B8;font-family:'Fira Code',monospace}
+    .cascade-item .ci-badge{font-size:11px;color:#94A3B8;white-space:nowrap}
+    .topo-section{margin-top:24px}
+    .topo-container{background:white;border:1px solid #E2E8F0;border-radius:12px;padding:24px;position:relative;overflow-x:auto}
+    .topo-row{display:flex;align-items:flex-start;gap:0;position:relative}
+    .topo-ws{background:#1E293B;color:white;padding:14px 18px;border-radius:10px;min-width:160px;text-align:center;position:relative}
+    .topo-ws .tw-name{font-size:14px;font-weight:600}
+    .topo-ws .tw-code{font-size:11px;color:#94A3B8;font-family:'Fira Code',monospace}
+    .topo-lines{display:flex;flex-direction:column;gap:8px;margin-left:40px;position:relative}
+    .topo-lines::before{content:'';position:absolute;left:-20px;top:0;bottom:0;width:2px;background:#E2E8F0}
+    .topo-line{display:flex;align-items:center;gap:0;position:relative}
+    .topo-line::before{content:'';position:absolute;left:-20px;top:50%;width:20px;height:2px;background:#E2E8F0}
+    .topo-ln{background:#F97316;color:white;padding:8px 14px;border-radius:8px;min-width:140px;text-align:center;font-size:13px;font-weight:500;white-space:nowrap}
+    .topo-ln .tl-code{font-size:10px;opacity:0.8;font-family:'Fira Code',monospace}
+    .topo-equips{display:flex;flex-wrap:wrap;gap:4px;margin-left:24px;position:relative}
+    .topo-equips::before{content:'';position:absolute;left:-12px;top:50%;width:12px;height:2px;background:#E2E8F0}
+    .topo-eq{background:#F1F5F9;color:#475569;padding:4px 10px;border-radius:6px;font-size:11px;white-space:nowrap;transition:all 200ms;cursor:pointer}
+    .topo-eq:hover{background:#FFF7ED;color:#F97316}
+    .ws-gap{margin-top:20px}
+    @media(max-width:1024px){.cascade-layout{grid-template-columns:1fr}.cascade-col-body{max-height:200px}}
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><div class="logo">LS</div><div><h1>联塑 MES</h1><div class="subtitle">制造执行系统</div></div></div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-item"><i data-lucide="layout-dashboard"></i><span>生产看板</span></a>
+      <div class="nav-group"><div class="nav-group-header open" onclick="toggleMenu(this)"><i data-lucide="database"></i><span>基础数据管理</span><i data-lucide="chevron-right" class="arrow"></i></div>
+        <div class="nav-group-body open">
+          <a href="index.html" class="nav-item"><span>数据总览</span></a>
+          <a href="workshop.html" class="nav-item"><span>车间管理</span></a>
+          <a href="production-line.html" class="nav-item"><span>产线管理</span></a>
+          <a href="equipment.html" class="nav-item"><span>设备管理</span></a>
+          <a href="shift.html" class="nav-item"><span>班次管理</span></a>
+          <a href="employee.html" class="nav-item"><span>员工管理</span></a>
+          <a href="material.html" class="nav-item"><span>物料管理</span></a>
+          <a href="relationship.html" class="nav-item active"><span>关系总览</span></a>
+        </div>
+      </div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="clipboard-list"></i><span>生产计划</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="../生产计划/order.html" class="nav-item"><span>生产订单</span></a><a href="../生产计划/workorder.html" class="nav-item"><span>工单管理</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="play-circle"></i><span>生产执行</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="../生产执行/execution.html" class="nav-item"><span>生产操作</span></a><a href="../生产执行/report.html" class="nav-item"><span>报工记录</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="shield-check"></i><span>质量管理</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="#" class="nav-item"><span>质检记录</span></a><a href="#" class="nav-item"><span>异常管理</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="bar-chart-3"></i><span>数据分析</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="#" class="nav-item"><span>日产量报表</span></a><a href="#" class="nav-item"><span>月产量报表</span></a><a href="#" class="nav-item"><span>异常统计</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="settings"></i><span>系统管理</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="#" class="nav-item"><span>用户管理</span></a><a href="#" class="nav-item"><span>角色管理</span></a><a href="#" class="nav-item"><span>菜单管理</span></a><a href="#" class="nav-item"><span>字典管理</span></a></div></div>
+    </nav>
+    <div class="sidebar-footer"><div class="avatar">A</div><div class="user-info"><div class="user-name">Admin</div><div class="user-role">系统管理员</div></div></div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left"><span class="page-title">关系总览 — 车间 · 产线 · 设备</span></div>
+      <div class="topbar-right">
+        <button class="btn btn-outline btn-sm" onclick="resetCascade()"><i data-lucide="refresh-cw"></i> 重置</button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- Three-level Cascade -->
+      <div class="cascade-layout" id="cascade">
+        <!-- Column 1: Workshops -->
+        <div class="cascade-col">
+          <div class="cascade-col-header"><i data-lucide="warehouse"></i> 车间 <span class="count" id="wsCount">3</span></div>
+          <div class="cascade-col-body" id="wsCol"></div>
+        </div>
+        <!-- Column 2: Production Lines -->
+        <div class="cascade-col">
+          <div class="cascade-col-header"><i data-lucide="cable"></i> 产线 <span class="count" id="lineCount">-</span></div>
+          <div class="cascade-col-body" id="lineCol"><div style="padding:40px 16px;text-align:center;color:#94A3B8;font-size:13px">请选择左侧车间</div></div>
+        </div>
+        <!-- Column 3: Equipment -->
+        <div class="cascade-col">
+          <div class="cascade-col-header"><i data-lucide="cog"></i> 设备 <span class="count" id="eqCount">-</span></div>
+          <div class="cascade-col-body" id="eqCol"><div style="padding:40px 16px;text-align:center;color:#94A3B8;font-size:13px">请选择左侧产线</div></div>
+        </div>
+      </div>
+
+      <!-- Topology Diagram -->
+      <div class="topo-section">
+        <div class="card">
+          <div class="card-header"><h3><i data-lucide="git-branch" style="width:16px;height:16px"></i> 层级拓扑图</h3></div>
+          <div class="card-body">
+            <div class="topo-container" id="topoContainer"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// Real data from database
+const DATA = {
+  workshops: [
+    { code:'WS001', name:'一号挤出车间', type:'EXTRUSION', area:2500, manager:'张三', lines:4, equips:26 },
+    { code:'WS002', name:'二号挤出车间', type:'EXTRUSION', area:3000, manager:'李四', lines:4, equips:29 },
+    { code:'WS003', name:'辅助车间', type:'AUXILIARY', area:800, manager:'王五', lines:0, equips:0 }
+  ],
+  lines: {
+    'WS001': [
+      { code:'PL001', name:'一号管材产线', capacity:120, iot:false, equips:6 },
+      { code:'PL002', name:'挤出生产线2', capacity:80, iot:false, equips:6 },
+      { code:'PL003', name:'PVC高速管材线', capacity:1050, iot:true, equips:7 },
+      { code:'PL004', name:'PVC发泡芯层管线', capacity:500, iot:false, equips:7 }
+    ],
+    'WS002': [
+      { code:'PL005', name:'HDPE大口径管材线', capacity:2200, iot:true, equips:8 },
+      { code:'PL006', name:'HDPE小口径盘管线', capacity:800, iot:true, equips:7 },
+      { code:'PL007', name:'PPR双管产线', capacity:350, iot:false, equips:7 },
+      { code:'PL008', name:'PERT地暖管产线', capacity:300, iot:false, equips:7 }
+    ],
+    'WS003': []
+  },
+  equipment: {
+    'PL001': [
+      {code:'EQ001',name:'一号挤出机',type:'EXTRUDER',model:'KME-75'},
+      {code:'EQ-PL001-02',name:'PVC管材模头',type:'PIPE_HEAD',model:'KMH-110'},
+      {code:'EQ-PL001-03',name:'真空定径水箱',type:'VACUUM_TANK',model:'LSZK-110'},
+      {code:'EQ-PL001-04',name:'喷淋冷却水箱',type:'COOLING_TANK',model:'LSPL-6000'},
+      {code:'EQ-PL001-05',name:'履带牵引机',type:'HAUL_OFF',model:'LSQY-110'},
+      {code:'EQ-PL001-06',name:'无屑切割机',type:'CUTTER',model:'LSQG-110'}
+    ],
+    'PL002': [
+      {code:'EQ-PL002-01',name:'PVC平行双螺杆挤出机',type:'EXTRUDER',model:'LSSJZ-65'},
+      {code:'EQ-PL002-02',name:'PVC管材模头',type:'PIPE_HEAD',model:'LSMT-200'},
+      {code:'EQ-PL002-03',name:'真空定径水箱',type:'VACUUM_TANK',model:'LSZK-200'},
+      {code:'EQ-PL002-04',name:'喷淋冷却水箱',type:'COOLING_TANK',model:'LSPL-8000'},
+      {code:'EQ-PL002-05',name:'履带牵引机',type:'HAUL_OFF',model:'LSQY-200'},
+      {code:'EQ-PL002-06',name:'行星切割机',type:'CUTTER',model:'LSQG-200P'}
+    ],
+    'PL003': [
+      {code:'EQ-PL003-01',name:'PVC平行双螺杆挤出机',type:'EXTRUDER',model:'LSSJZ-92'},
+      {code:'EQ-PL003-02',name:'PVC管材模头',type:'PIPE_HEAD',model:'LSMT-110'},
+      {code:'EQ-PL003-03',name:'真空定径水箱',type:'VACUUM_TANK',model:'LSZK-110'},
+      {code:'EQ-PL003-04',name:'喷淋冷却水箱',type:'COOLING_TANK',model:'LSPL-6000'},
+      {code:'EQ-PL003-05',name:'履带牵引机',type:'HAUL_OFF',model:'LSQY-110'},
+      {code:'EQ-PL003-06',name:'无屑切割机',type:'CUTTER',model:'LSQG-110'},
+      {code:'EQ-PL003-07',name:'在线扩口机',type:'SOCKETING',model:'LSKK-110'}
+    ],
+    'PL004': [
+      {code:'EQ-PL004-01',name:'PVC主挤出机(外层)',type:'EXTRUDER',model:'LSSJZ-80'},
+      {code:'EQ-PL004-02',name:'PVC辅挤出机(发泡层)',type:'EXTRUDER',model:'LSSJZ-65'},
+      {code:'EQ-PL004-03',name:'PVC辅挤出机(内层)',type:'EXTRUDER',model:'LSSJZ-45'},
+      {code:'EQ-PL004-04',name:'三层共挤模头',type:'PIPE_HEAD',model:'LSMT-200F'},
+      {code:'EQ-PL004-05',name:'真空定径水箱',type:'VACUUM_TANK',model:'LSZK-200'},
+      {code:'EQ-PL004-06',name:'履带牵引机',type:'HAUL_OFF',model:'LSQY-200'},
+      {code:'EQ-PL004-07',name:'行星切割机',type:'CUTTER',model:'LSQG-200'}
+    ],
+    'PL005': [
+      {code:'EQ-PL005-01',name:'HDPE单螺杆挤出机',type:'EXTRUDER',model:'LSDJ-150'},
+      {code:'EQ-PL005-02',name:'熔体冷却器',type:'MELT_COOLER',model:'LSRL-150'},
+      {code:'EQ-PL005-03',name:'HDPE管材模头',type:'PIPE_HEAD',model:'LSMT-2000H'},
+      {code:'EQ-PL005-04',name:'真空定径水箱',type:'VACUUM_TANK',model:'LSZK-2000'},
+      {code:'EQ-PL005-05',name:'喷淋冷却水箱',type:'COOLING_TANK',model:'LSPL-12000'},
+      {code:'EQ-PL005-06',name:'多履带牵引机',type:'HAUL_OFF',model:'LSQY-2000'},
+      {code:'EQ-PL005-07',name:'无屑切割机',type:'CUTTER',model:'LSQG-2000'},
+      {code:'EQ-PL005-08',name:'翻管架',type:'STACKER',model:'LSFG-2000'}
+    ],
+    'PL006': [
+      {code:'EQ-PL006-01',name:'HDPE单螺杆挤出机',type:'EXTRUDER',model:'LSDJ-75'},
+      {code:'EQ-PL006-02',name:'HDPE管材模头',type:'PIPE_HEAD',model:'LSMT-63H'},
+      {code:'EQ-PL006-03',name:'真空定径水箱',type:'VACUUM_TANK',model:'LSZK-63'},
+      {code:'EQ-PL006-04',name:'喷淋冷却水箱',type:'COOLING_TANK',model:'LSPL-4000'},
+      {code:'EQ-PL006-05',name:'履带牵引机',type:'HAUL_OFF',model:'LSQY-63'},
+      {code:'EQ-PL006-06',name:'计米喷码机',type:'PRINTER',model:'LSPJ-01'},
+      {code:'EQ-PL006-07',name:'自动收卷机',type:'COILER',model:'LSSJ-63'}
+    ],
+    'PL007': [
+      {code:'EQ-PL007-01',name:'PPR单螺杆挤出机',type:'EXTRUDER',model:'LSDJ-65'},
+      {code:'EQ-PL007-02',name:'PPR双管模头',type:'PIPE_HEAD',model:'LSMT-32P'},
+      {code:'EQ-PL007-03',name:'真空定径水箱',type:'VACUUM_TANK',model:'LSZK-32'},
+      {code:'EQ-PL007-04',name:'喷淋冷却水箱',type:'COOLING_TANK',model:'LSPL-3000'},
+      {code:'EQ-PL007-05',name:'双管牵引机',type:'HAUL_OFF',model:'LSQY-32D'},
+      {code:'EQ-PL007-06',name:'双管切割机',type:'CUTTER',model:'LSQG-32D'},
+      {code:'EQ-PL007-07',name:'自动捆扎包装机',type:'PACKING',model:'LSBZ-01'}
+    ],
+    'PL008': [
+      {code:'EQ-PL008-01',name:'PERT单螺杆挤出机',type:'EXTRUDER',model:'LSDJ-50'},
+      {code:'EQ-PL008-02',name:'PERT管材模头',type:'PIPE_HEAD',model:'LSMT-25E'},
+      {code:'EQ-PL008-03',name:'真空定径水箱',type:'VACUUM_TANK',model:'LSZK-25'},
+      {code:'EQ-PL008-04',name:'喷淋冷却水箱',type:'COOLING_TANK',model:'LSPL-2000'},
+      {code:'EQ-PL008-05',name:'履带牵引机',type:'HAUL_OFF',model:'LSQY-25'},
+      {code:'EQ-PL008-06',name:'计米喷码机',type:'PRINTER',model:'LSPJ-02'},
+      {code:'EQ-PL008-07',name:'自动收卷机',type:'COILER',model:'LSSJ-25'}
+    ]
+  }
+};
+
+const typeColors = {
+  EXTRUDER:'#F97316',PIPE_HEAD:'#22C55E',VACUUM_TANK:'#A855F7',COOLING_TANK:'#3B82F6',
+  HAUL_OFF:'#D97706',CUTTER:'#EF4444',MELT_COOLER:'#06B6D4',STACKER:'#64748B',
+  SOCKETING:'#EC4899',COILER:'#8B5CF6',PRINTER:'#14B8A6',PACKING:'#F59E0B'
+};
+
+let selectedWs = null, selectedLine = null;
+
+function renderWorkshops() {
+  const col = document.getElementById('wsCol');
+  col.innerHTML = DATA.workshops.map(ws => `
+    <div class="cascade-item ${selectedWs===ws.code?'selected':''}" onclick="selectWorkshop('${ws.code}')">
+      <div class="ci-icon" style="background:${ws.type==='EXTRUSION'?'#FFF7ED':'#F1F5F9'};color:${ws.type==='EXTRUSION'?'#F97316':'#64748B'}">
+        <i data-lucide="warehouse"></i>
+      </div>
+      <div class="ci-info">
+        <div class="ci-name">${ws.name}</div>
+        <div class="ci-sub">${ws.code} · ${ws.type}</div>
+      </div>
+      <div class="ci-badge">${ws.lines}线 ${ws.equips}设备</div>
+    </div>
+  `).join('');
+  lucide.createIcons();
+}
+
+function selectWorkshop(code) {
+  selectedWs = code;
+  selectedLine = null;
+  renderWorkshops();
+  const lines = DATA.lines[code] || [];
+  const col = document.getElementById('lineCol');
+  document.getElementById('lineCount').textContent = lines.length;
+  if (lines.length === 0) {
+    col.innerHTML = '<div style="padding:40px 16px;text-align:center;color:#94A3B8;font-size:13px">该车间暂无产线</div>';
+  } else {
+    col.innerHTML = lines.map(ln => `
+      <div class="cascade-item ${selectedLine===ln.code?'selected':''}" onclick="selectLine('${ln.code}')">
+        <div class="ci-icon" style="background:${ln.iot?'#EFF6FF':'#F1F5F9'};color:${ln.iot?'#3B82F6':'#64748B'}">
+          <i data-lucide="cable"></i>
+        </div>
+        <div class="ci-info">
+          <div class="ci-name">${ln.name}</div>
+          <div class="ci-sub">${ln.code} · ${ln.capacity}kg/h</div>
+        </div>
+        <div class="ci-badge">${ln.equips}台</div>
+      </div>
+    `).join('');
+  }
+  document.getElementById('eqCol').innerHTML = '<div style="padding:40px 16px;text-align:center;color:#94A3B8;font-size:13px">请选择左侧产线</div>';
+  document.getElementById('eqCount').textContent = '-';
+  lucide.createIcons();
+}
+
+function selectLine(code) {
+  selectedLine = code;
+  selectWorkshop(selectedWs); // re-render lines with selection
+  const equips = DATA.equipment[code] || [];
+  const col = document.getElementById('eqCol');
+  document.getElementById('eqCount').textContent = equips.length;
+  col.innerHTML = equips.map(eq => `
+    <div class="cascade-item">
+      <div class="ci-icon" style="background:${typeColors[eq.type]||'#F1F5F9'}20;color:${typeColors[eq.type]||'#64748B'}">
+        <i data-lucide="cog"></i>
+      </div>
+      <div class="ci-info">
+        <div class="ci-name">${eq.name}</div>
+        <div class="ci-sub">${eq.code} · ${eq.model}</div>
+      </div>
+      <div class="ci-badge" style="font-size:10px;padding:2px 6px;border-radius:4px;background:${typeColors[eq.type]||'#64748B'}15;color:${typeColors[eq.type]||'#64748B'}">${eq.type}</div>
+    </div>
+  `).join('');
+  lucide.createIcons();
+}
+
+function resetCascade() {
+  selectedWs = null; selectedLine = null;
+  renderWorkshops();
+  document.getElementById('lineCol').innerHTML = '<div style="padding:40px 16px;text-align:center;color:#94A3B8;font-size:13px">请选择左侧车间</div>';
+  document.getElementById('eqCol').innerHTML = '<div style="padding:40px 16px;text-align:center;color:#94A3B8;font-size:13px">请选择左侧产线</div>';
+  document.getElementById('lineCount').textContent = '-';
+  document.getElementById('eqCount').textContent = '-';
+}
+
+function renderTopology() {
+  const container = document.getElementById('topoContainer');
+  let html = '';
+  DATA.workshops.forEach((ws, wi) => {
+    const lines = DATA.lines[ws.code] || [];
+    html += `<div class="topo-row${wi>0?' ws-gap':''}">`;
+    html += `<div class="topo-ws"><div class="tw-name">${ws.name}</div><div class="tw-code">${ws.code}</div></div>`;
+    if (lines.length > 0) {
+      html += '<div class="topo-lines">';
+      lines.forEach(ln => {
+        const equips = DATA.equipment[ln.code] || [];
+        html += '<div class="topo-line">';
+        html += `<div class="topo-ln"><div>${ln.name}</div><div class="tl-code">${ln.code} · ${ln.capacity}kg/h</div></div>`;
+        html += '<div class="topo-equips">';
+        equips.forEach(eq => {
+          html += `<div class="topo-eq" title="${eq.name} (${eq.code})">${eq.type}</div>`;
+        });
+        html += '</div></div>';
+      });
+      html += '</div>';
+    } else {
+      html += '<div style="margin-left:40px;color:#94A3B8;font-size:12px;padding:8px">暂无产线</div>';
+    }
+    html += '</div>';
+  });
+  container.innerHTML = html;
+}
+
+function toggleMenu(header) { header.classList.toggle('open'); header.nextElementSibling.classList.toggle('open'); }
+
+// Init
+lucide.createIcons();
+renderWorkshops();
+renderTopology();
+</script>
+</body>
+</html>

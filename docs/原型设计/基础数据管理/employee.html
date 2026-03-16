@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>员工管理 | 联塑MES</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* Filter Bar */
+    .filter-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px 20px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;margin-bottom:20px}
+    .filter-bar select,.filter-bar input{padding:7px 12px;border:1px solid #E2E8F0;border-radius:8px;font-size:13px;color:#1E293B;background:white;min-width:140px;font-family:'Fira Sans',sans-serif}
+    .filter-bar select:focus,.filter-bar input:focus{outline:none;border-color:#F97316;box-shadow:0 0 0 3px rgba(249,115,22,0.1)}
+    .filter-bar .filter-label{font-size:12px;color:#64748B;font-weight:500}
+
+    /* Position badges */
+    .pos-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:500}
+    .pos-badge.operator{background:#DBEAFE;color:#2563EB}
+    .pos-badge.inspector{background:#FEF3C7;color:#D97706}
+    .pos-badge.supervisor{background:#F3E8FF;color:#9333EA}
+
+    /* Shift badge in table */
+    .shift-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500}
+    .shift-badge.day{background:#FFF7ED;color:#EA580C}
+    .shift-badge.night{background:#F1F5F9;color:#475569}
+
+    /* Stats mini cards */
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+    .stat-mini{background:white;border:1px solid #E2E8F0;border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+    .stat-mini .sm-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+    .stat-mini .sm-icon svg{width:18px;height:18px}
+    .stat-mini .sm-info{flex:1}
+    .stat-mini .sm-label{font-size:11px;color:#94A3B8;margin-bottom:2px}
+    .stat-mini .sm-value{font-size:20px;font-weight:700;color:#1E293B}
+    .stat-mini .sm-sub{font-size:11px;color:#64748B;margin-top:1px}
+
+    /* Modal */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:1000;align-items:center;justify-content:center}
+    .modal-overlay.show{display:flex}
+    .modal{background:white;border-radius:16px;width:580px;max-width:90vw;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.15)}
+    .modal-header{padding:20px 24px;border-bottom:1px solid #E2E8F0;display:flex;align-items:center;justify-content:space-between}
+    .modal-header h3{font-size:16px;font-weight:600;color:#1E293B}
+    .modal-close{width:32px;height:32px;border:none;background:#F1F5F9;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#64748B;transition:all 200ms}
+    .modal-close:hover{background:#FEE2E2;color:#EF4444}
+    .modal-close svg{width:16px;height:16px}
+    .modal-body{padding:24px}
+    .form-group{margin-bottom:16px}
+    .form-group label{display:block;font-size:13px;font-weight:500;color:#475569;margin-bottom:6px}
+    .form-group label .required{color:#EF4444;margin-left:2px}
+    .form-group input,.form-group select,.form-group textarea{width:100%;padding:8px 12px;border:1px solid #E2E8F0;border-radius:8px;font-size:13px;color:#1E293B;background:white;transition:border-color 200ms;font-family:'Fira Sans',sans-serif;box-sizing:border-box}
+    .form-group input:focus,.form-group select:focus{outline:none;border-color:#F97316;box-shadow:0 0 0 3px rgba(249,115,22,0.1)}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    .modal-footer{padding:16px 24px;border-top:1px solid #E2E8F0;display:flex;justify-content:flex-end;gap:8px}
+    .form-section{font-size:13px;font-weight:600;color:#1E293B;margin:20px 0 12px;padding-bottom:8px;border-bottom:1px solid #F1F5F9}
+    .form-section:first-child{margin-top:0}
+
+    /* Table row actions */
+    .row-actions{display:flex;gap:4px}
+    .row-actions button{width:28px;height:28px;border:1px solid #E2E8F0;border-radius:6px;background:white;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 200ms;color:#64748B}
+    .row-actions button:hover{border-color:#F97316;color:#F97316;background:#FFF7ED}
+    .row-actions button svg{width:13px;height:13px}
+
+    @media(max-width:1024px){
+      .stats-row{grid-template-columns:repeat(2,1fr)}
+      .filter-bar{flex-direction:column;align-items:stretch}
+    }
+    @media(max-width:768px){
+      .stats-row{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><div class="logo">LS</div><div><h1>联塑 MES</h1><div class="subtitle">制造执行系统</div></div></div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-item"><i data-lucide="layout-dashboard"></i><span>生产看板</span></a>
+      <div class="nav-group"><div class="nav-group-header open" onclick="toggleMenu(this)"><i data-lucide="database"></i><span>基础数据管理</span><i data-lucide="chevron-right" class="arrow"></i></div>
+        <div class="nav-group-body open">
+          <a href="index.html" class="nav-item"><span>数据总览</span></a>
+          <a href="workshop.html" class="nav-item"><span>车间管理</span></a>
+          <a href="production-line.html" class="nav-item"><span>产线管理</span></a>
+          <a href="equipment.html" class="nav-item"><span>设备管理</span></a>
+          <a href="shift.html" class="nav-item"><span>班次管理</span></a>
+          <a href="employee.html" class="nav-item active"><span>员工管理</span></a>
+          <a href="material.html" class="nav-item"><span>物料管理</span></a>
+          <a href="relationship.html" class="nav-item"><span>关系总览</span></a>
+        </div>
+      </div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="clipboard-list"></i><span>生产计划</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="../生产计划/order.html" class="nav-item"><span>生产订单</span></a><a href="../生产计划/workorder.html" class="nav-item"><span>工单管理</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="play-circle"></i><span>生产执行</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="../生产执行/execution.html" class="nav-item"><span>生产操作</span></a><a href="../生产执行/report.html" class="nav-item"><span>报工记录</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="shield-check"></i><span>质量管理</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="#" class="nav-item"><span>质检记录</span></a><a href="#" class="nav-item"><span>异常管理</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="bar-chart-3"></i><span>数据分析</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="#" class="nav-item"><span>日产量报表</span></a><a href="#" class="nav-item"><span>月产量报表</span></a><a href="#" class="nav-item"><span>异常统计</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="settings"></i><span>系统管理</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="#" class="nav-item"><span>用户管理</span></a><a href="#" class="nav-item"><span>角色管理</span></a><a href="#" class="nav-item"><span>菜单管理</span></a><a href="#" class="nav-item"><span>字典管理</span></a></div></div>
+    </nav>
+    <div class="sidebar-footer"><div class="avatar">A</div><div class="user-info"><div class="user-name">Admin</div><div class="user-role">系统管理员</div></div></div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left"><span class="page-title">员工管理</span></div>
+      <div class="topbar-right">
+        <div class="search-box" style="width:220px"><i data-lucide="search"></i><input type="text" placeholder="搜索员工编号/姓名..."></div>
+        <button class="btn btn-outline btn-sm"><i data-lucide="download"></i> 导出</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal()"><i data-lucide="plus"></i> 新增员工</button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- Stats Row -->
+      <div class="stats-row">
+        <div class="stat-mini">
+          <div class="sm-icon" style="background:#DBEAFE;color:#2563EB"><i data-lucide="users"></i></div>
+          <div class="sm-info"><div class="sm-label">员工总数</div><div class="sm-value">12</div><div class="sm-sub">在职 11 · 停用 1</div></div>
+        </div>
+        <div class="stat-mini">
+          <div class="sm-icon" style="background:#DBEAFE;color:#2563EB"><i data-lucide="wrench"></i></div>
+          <div class="sm-info"><div class="sm-label">操作员</div><div class="sm-value">7</div><div class="sm-sub">OPERATOR</div></div>
+        </div>
+        <div class="stat-mini">
+          <div class="sm-icon" style="background:#FEF3C7;color:#D97706"><i data-lucide="clipboard-check"></i></div>
+          <div class="sm-info"><div class="sm-label">质检员</div><div class="sm-value">3</div><div class="sm-sub">INSPECTOR</div></div>
+        </div>
+        <div class="stat-mini">
+          <div class="sm-icon" style="background:#F3E8FF;color:#9333EA"><i data-lucide="shield"></i></div>
+          <div class="sm-info"><div class="sm-label">主管</div><div class="sm-value">2</div><div class="sm-sub">SUPERVISOR</div></div>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <span class="filter-label">筛选：</span>
+        <select>
+          <option value="">全部车间</option>
+          <option>一号挤出车间</option>
+          <option>二号挤出车间</option>
+        </select>
+        <select>
+          <option value="">全部产线</option>
+          <option>一号管材产线</option>
+          <option>挤出生产线2</option>
+          <option>PVC高速管材线</option>
+          <option>HDPE大口径管材线</option>
+        </select>
+        <select>
+          <option value="">全部班次</option>
+          <option>白班</option>
+          <option>夜班</option>
+        </select>
+        <select>
+          <option value="">全部岗位</option>
+          <option>操作员</option>
+          <option>质检员</option>
+          <option>主管</option>
+        </select>
+        <select>
+          <option value="">全部状态</option>
+          <option>正常</option>
+          <option>停用</option>
+        </select>
+        <button class="btn btn-outline btn-sm" style="margin-left:auto"><i data-lucide="rotate-ccw" style="width:14px;height:14px"></i> 重置</button>
+      </div>
+
+      <!-- Employee Table -->
+      <div class="card">
+        <div class="card-header">
+          <h3><i data-lucide="list" style="width:16px;height:16px"></i> 员工列表 <span style="font-size:12px;color:#94A3B8;font-weight:400">共 12 条记录</span></h3>
+        </div>
+        <div class="card-body" style="padding:0;overflow-x:auto">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>员工编号</th>
+                <th>姓名</th>
+                <th>岗位</th>
+                <th>所属车间</th>
+                <th>默认产线</th>
+                <th>默认班次</th>
+                <th>联系电话</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-mono">EMP001</td>
+                <td>张伟</td>
+                <td><span class="pos-badge supervisor">主管</span></td>
+                <td>一号挤出车间</td>
+                <td>—</td>
+                <td><span class="shift-badge day">☀ 白班</span></td>
+                <td class="font-mono">138****1001</td>
+                <td><span class="badge badge-success">正常</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+              <tr>
+                <td class="font-mono">EMP002</td>
+                <td>李强</td>
+                <td><span class="pos-badge operator">操作员</span></td>
+                <td>一号挤出车间</td>
+                <td>一号管材产线</td>
+                <td><span class="shift-badge day">☀ 白班</span></td>
+                <td class="font-mono">139****2002</td>
+                <td><span class="badge badge-success">正常</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+              <tr>
+                <td class="font-mono">EMP003</td>
+                <td>王芳</td>
+                <td><span class="pos-badge inspector">质检员</span></td>
+                <td>一号挤出车间</td>
+                <td>PVC高速管材线</td>
+                <td><span class="shift-badge day">☀ 白班</span></td>
+                <td class="font-mono">137****3003</td>
+                <td><span class="badge badge-success">正常</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+              <tr>
+                <td class="font-mono">EMP004</td>
+                <td>赵刚</td>
+                <td><span class="pos-badge operator">操作员</span></td>
+                <td>一号挤出车间</td>
+                <td>挤出生产线2</td>
+                <td><span class="shift-badge day">☀ 白班</span></td>
+                <td class="font-mono">136****4004</td>
+                <td><span class="badge badge-success">正常</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+              <tr>
+                <td class="font-mono">EMP005</td>
+                <td>陈明</td>
+                <td><span class="pos-badge operator">操作员</span></td>
+                <td>一号挤出车间</td>
+                <td>PVC发泡芯层管线</td>
+                <td><span class="shift-badge night">🌙 夜班</span></td>
+                <td class="font-mono">135****5005</td>
+                <td><span class="badge badge-success">正常</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+              <tr>
+                <td class="font-mono">EMP006</td>
+                <td>刘洋</td>
+                <td><span class="pos-badge operator">操作员</span></td>
+                <td>一号挤出车间</td>
+                <td>一号管材产线</td>
+                <td><span class="shift-badge night">🌙 夜班</span></td>
+                <td class="font-mono">134****6006</td>
+                <td><span class="badge badge-success">正常</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+              <tr>
+                <td class="font-mono">EMP007</td>
+                <td>周杰</td>
+                <td><span class="pos-badge supervisor">主管</span></td>
+                <td>二号挤出车间</td>
+                <td>—</td>
+                <td><span class="shift-badge night">🌙 夜班</span></td>
+                <td class="font-mono">133****7007</td>
+                <td><span class="badge badge-success">正常</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+              <tr>
+                <td class="font-mono">EMP008</td>
+                <td>吴磊</td>
+                <td><span class="pos-badge operator">操作员</span></td>
+                <td>二号挤出车间</td>
+                <td>HDPE大口径管材线</td>
+                <td><span class="shift-badge day">☀ 白班</span></td>
+                <td class="font-mono">132****8008</td>
+                <td><span class="badge badge-success">正常</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+              <tr>
+                <td class="font-mono">EMP009</td>
+                <td>郑涛</td>
+                <td><span class="pos-badge operator">操作员</span></td>
+                <td>二号挤出车间</td>
+                <td>HDPE小口径盘管线</td>
+                <td><span class="shift-badge day">☀ 白班</span></td>
+                <td class="font-mono">131****9009</td>
+                <td><span class="badge badge-success">正常</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+              <tr>
+                <td class="font-mono">EMP010</td>
+                <td>孙丽</td>
+                <td><span class="pos-badge inspector">质检员</span></td>
+                <td>二号挤出车间</td>
+                <td>PPR双管产线</td>
+                <td><span class="shift-badge night">🌙 夜班</span></td>
+                <td class="font-mono">130****0010</td>
+                <td><span class="badge badge-success">正常</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+              <tr>
+                <td class="font-mono">EMP011</td>
+                <td>黄浩</td>
+                <td><span class="pos-badge operator">操作员</span></td>
+                <td>二号挤出车间</td>
+                <td>PERT地暖管产线</td>
+                <td><span class="shift-badge day">☀ 白班</span></td>
+                <td class="font-mono">129****1011</td>
+                <td><span class="badge badge-success">正常</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+              <tr>
+                <td class="font-mono">EMP012</td>
+                <td>林静</td>
+                <td><span class="pos-badge inspector">质检员</span></td>
+                <td>二号挤出车间</td>
+                <td>HDPE大口径管材线</td>
+                <td><span class="shift-badge night">🌙 夜班</span></td>
+                <td class="font-mono">128****2012</td>
+                <td><span class="badge badge-slate">停用</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid-2" style="margin-top:24px">
+        <div class="card">
+          <div class="card-header"><h3><i data-lucide="pie-chart" style="width:16px;height:16px"></i> 岗位分布</h3></div>
+          <div class="card-body"><canvas id="posChart" height="240"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3><i data-lucide="bar-chart-3" style="width:16px;height:16px"></i> 各车间人员分布</h3></div>
+          <div class="card-body"><canvas id="wsEmpChart" height="240"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="empModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>新增员工</h3>
+      <button class="modal-close" onclick="closeModal()"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-section">基本信息</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>员工编号 <span class="required">*</span></label>
+          <input type="text" placeholder="如: EMP013">
+        </div>
+        <div class="form-group">
+          <label>员工姓名 <span class="required">*</span></label>
+          <input type="text" placeholder="请输入姓名">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>联系电话</label>
+          <input type="tel" placeholder="手机号码">
+        </div>
+        <div class="form-group">
+          <label>电子邮箱</label>
+          <input type="email" placeholder="email@example.com">
+        </div>
+      </div>
+
+      <div class="form-section">岗位与归属</div>
+      <div class="form-row-3">
+        <div class="form-group">
+          <label>岗位 <span class="required">*</span></label>
+          <select>
+            <option value="">请选择</option>
+            <option>操作员 OPERATOR</option>
+            <option>质检员 INSPECTOR</option>
+            <option>主管 SUPERVISOR</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>所属车间</label>
+          <select id="modalWorkshop" onchange="onWorkshopChange()">
+            <option value="">请选择</option>
+            <option value="1">一号挤出车间</option>
+            <option value="2">二号挤出车间</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>默认产线</label>
+          <select id="modalLine">
+            <option value="">请先选择车间</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>默认班次</label>
+          <select>
+            <option value="">请选择</option>
+            <option>白班 (08:00-20:00)</option>
+            <option>夜班 (20:00-08:00)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>关联系统用户</label>
+          <select>
+            <option value="">不关联</option>
+            <option>admin</option>
+            <option>operator1</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>备注</label>
+        <textarea rows="2" placeholder="可选填写备注信息" style="width:100%;padding:8px 12px;border:1px solid #E2E8F0;border-radius:8px;font-size:13px;font-family:'Fira Sans',sans-serif;box-sizing:border-box"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary btn-sm" onclick="closeModal()">确认</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleMenu(header) { header.classList.toggle('open'); header.nextElementSibling.classList.toggle('open'); }
+function openModal() { document.getElementById('empModal').classList.add('show'); }
+function closeModal() { document.getElementById('empModal').classList.remove('show'); }
+
+// Workshop-Line cascade
+const lineMap = {
+  '1': ['一号管材产线','挤出生产线2','PVC高速管材线','PVC发泡芯层管线'],
+  '2': ['HDPE大口径管材线','HDPE小口径盘管线','PPR双管产线','PERT地暖管产线']
+};
+function onWorkshopChange(){
+  const ws = document.getElementById('modalWorkshop').value;
+  const lineEl = document.getElementById('modalLine');
+  lineEl.innerHTML = '<option value="">请选择</option>';
+  if(lineMap[ws]){
+    lineMap[ws].forEach(l => { const o=document.createElement('option'); o.textContent=l; lineEl.appendChild(o); });
+  }
+}
+
+lucide.createIcons();
+
+// Position Distribution Chart
+new Chart(document.getElementById('posChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['操作员','质检员','主管'],
+    datasets: [{ data: [7,3,2], backgroundColor: ['#3B82F6','#F59E0B','#A855F7'], borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { position: 'right', labels: { font: { family: 'Fira Sans', size: 12 }, padding: 14 }}}
+  }
+});
+
+// Workshop Employee Distribution Chart
+new Chart(document.getElementById('wsEmpChart'), {
+  type: 'bar',
+  data: {
+    labels: ['一号挤出车间','二号挤出车间'],
+    datasets: [
+      { label: '白班', data: [4,3], backgroundColor: '#F97316', borderRadius: 6, barThickness: 36 },
+      { label: '夜班', data: [2,3], backgroundColor: '#64748B', borderRadius: 6, barThickness: 36 }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { font: { family: 'Fira Sans' }}}},
+    scales: {
+      y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#F1F5F9' }},
+      x: { grid: { display: false }, stacked: true }
+    }
+  }
+});
+</script>
+</body>
+</html>

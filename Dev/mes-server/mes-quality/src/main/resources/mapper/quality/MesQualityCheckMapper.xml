@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.quality.mapper.MesQualityCheckMapper">
+
+    <resultMap type="com.ruoyi.quality.domain.MesQualityCheck" id="MesQualityCheckResult">
+        <id     property="id"              column="id"               />
+        <result property="checkCode"       column="check_code"       />
+        <result property="woId"            column="wo_id"            />
+        <result property="woCode"          column="wo_code"          />
+        <result property="materialId"      column="material_id"      />
+        <result property="materialCode"    column="material_code"    />
+        <result property="materialName"    column="material_name"    />
+        <result property="lineId"          column="line_id"          />
+        <result property="lineName"        column="line_name"        />
+        <result property="checkType"       column="check_type"       />
+        <result property="result"          column="result"           />
+        <result property="inspectorId"     column="inspector_id"     />
+        <result property="inspectorName"   column="inspector_name"   />
+        <result property="checkTime"       column="check_time"       />
+        <result property="sampleQty"       column="sample_qty"       />
+        <result property="passQty"         column="pass_qty"         />
+        <result property="failQty"         column="fail_qty"         />
+        <result property="description"     column="description"      />
+        <result property="attachment"      column="attachment"       />
+        <result property="delFlag"         column="del_flag"         />
+        <result property="createBy"        column="create_by"        />
+        <result property="createTime"      column="create_time"      />
+        <result property="updateBy"        column="update_by"        />
+        <result property="updateTime"      column="update_time"      />
+        <result property="remark"          column="remark"           />
+    </resultMap>
+
+    <sql id="selectCheckVo">
+        select id, check_code, wo_id, wo_code,
+               material_id, material_code, material_name,
+               line_id, line_name,
+               check_type, result,
+               inspector_id, inspector_name, check_time,
+               sample_qty, pass_qty, fail_qty,
+               description, attachment,
+               del_flag, create_by, create_time, update_by, update_time, remark
+        from mes_quality_check
+    </sql>
+
+    <select id="selectCheckList" parameterType="com.ruoyi.quality.domain.MesQualityCheck" resultMap="MesQualityCheckResult">
+        <include refid="selectCheckVo"/>
+        <where>
+            del_flag = 0
+            <if test="checkCode != null and checkCode != ''">
+                AND check_code like concat('%', #{checkCode}, '%')
+            </if>
+            <if test="woCode != null and woCode != ''">
+                AND wo_code like concat('%', #{woCode}, '%')
+            </if>
+            <if test="checkType != null and checkType != ''">
+                AND check_type = #{checkType}
+            </if>
+            <if test="result != null and result != ''">
+                AND result = #{result}
+            </if>
+            <if test="lineId != null">
+                AND line_id = #{lineId}
+            </if>
+            <if test="params.beginTime != null and params.beginTime != ''">
+                AND check_time &gt;= #{params.beginTime}
+            </if>
+            <if test="params.endTime != null and params.endTime != ''">
+                AND check_time &lt;= #{params.endTime}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectCheckById" parameterType="Long" resultMap="MesQualityCheckResult">
+        <include refid="selectCheckVo"/>
+        where id = #{id} and del_flag = 0
+    </select>
+
+    <select id="selectByWoId" parameterType="Long" resultMap="MesQualityCheckResult">
+        <include refid="selectCheckVo"/>
+        where wo_id = #{woId} and del_flag = 0
+        order by check_time desc
+    </select>
+
+    <select id="countByWoAndType" resultType="int">
+        select count(*) from mes_quality_check
+        where wo_id = #{woId} and check_type = #{checkType} and del_flag = 0
+    </select>
+
+    <select id="countAll" resultType="int">
+        select count(*) from mes_quality_check where del_flag = 0
+    </select>
+
+    <select id="countByResult" resultType="int">
+        select count(*) from mes_quality_check where result = #{result} and del_flag = 0
+    </select>
+
+    <insert id="insertCheck" parameterType="com.ruoyi.quality.domain.MesQualityCheck" useGeneratedKeys="true" keyProperty="id">
+        insert into mes_quality_check
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="checkCode != null and checkCode != ''">check_code,</if>
+            <if test="woId != null">wo_id,</if>
+            <if test="woCode != null and woCode != ''">wo_code,</if>
+            <if test="materialId != null">material_id,</if>
+            <if test="materialCode != null and materialCode != ''">material_code,</if>
+            <if test="materialName != null and materialName != ''">material_name,</if>
+            <if test="lineId != null">line_id,</if>
+            <if test="lineName != null and lineName != ''">line_name,</if>
+            <if test="checkType != null and checkType != ''">check_type,</if>
+            <if test="result != null and result != ''">result,</if>
+            <if test="inspectorId != null">inspector_id,</if>
+            <if test="inspectorName != null and inspectorName != ''">inspector_name,</if>
+            <if test="checkTime != null">check_time,</if>
+            <if test="sampleQty != null">sample_qty,</if>
+            <if test="passQty != null">pass_qty,</if>
+            <if test="failQty != null">fail_qty,</if>
+            <if test="description != null and description != ''">description,</if>
+            <if test="attachment != null and attachment != ''">attachment,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="checkCode != null and checkCode != ''">#{checkCode},</if>
+            <if test="woId != null">#{woId},</if>
+            <if test="woCode != null and woCode != ''">#{woCode},</if>
+            <if test="materialId != null">#{materialId},</if>
+            <if test="materialCode != null and materialCode != ''">#{materialCode},</if>
+            <if test="materialName != null and materialName != ''">#{materialName},</if>
+            <if test="lineId != null">#{lineId},</if>
+            <if test="lineName != null and lineName != ''">#{lineName},</if>
+            <if test="checkType != null and checkType != ''">#{checkType},</if>
+            <if test="result != null and result != ''">#{result},</if>
+            <if test="inspectorId != null">#{inspectorId},</if>
+            <if test="inspectorName != null and inspectorName != ''">#{inspectorName},</if>
+            <if test="checkTime != null">#{checkTime},</if>
+            <if test="sampleQty != null">#{sampleQty},</if>
+            <if test="passQty != null">#{passQty},</if>
+            <if test="failQty != null">#{failQty},</if>
+            <if test="description != null and description != ''">#{description},</if>
+            <if test="attachment != null and attachment != ''">#{attachment},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <update id="updateCheck" parameterType="com.ruoyi.quality.domain.MesQualityCheck">
+        update mes_quality_check
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="result != null and result != ''">result = #{result},</if>
+            <if test="sampleQty != null">sample_qty = #{sampleQty},</if>
+            <if test="passQty != null">pass_qty = #{passQty},</if>
+            <if test="failQty != null">fail_qty = #{failQty},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="attachment != null">attachment = #{attachment},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            update_time = sysdate()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteCheckById" parameterType="Long">
+        update mes_quality_check set del_flag = 1 where id = #{id}
+    </update>
+
+    <update id="deleteCheckByIds" parameterType="Long">
+        update mes_quality_check set del_flag = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+</mapper>

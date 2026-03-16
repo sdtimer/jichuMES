@@ -1,0 +1,117 @@
+name: liansu-mes
+
+services:
+  mes-gateway:
+    build:
+      context: ..
+      dockerfile: deploy/docker/Dockerfile.gateway
+    image: liansu/mes-gateway:prod
+    container_name: mes-gateway
+    ports:
+      - "8081:80"
+    depends_on:
+      mes-admin:
+        condition: service_started
+    networks:
+      - mes_net
+    restart: unless-stopped
+
+  mes-admin:
+    build:
+      context: ..
+      dockerfile: deploy/docker/Dockerfile.admin
+    image: liansu/mes-admin:prod
+    container_name: mes-admin
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      RUOYI_PROFILE: ${RUOYI_PROFILE:-/data/mes/uploadPath}
+      TOKEN_SECRET: ${JWT_SECRET}
+      SPRING_DATASOURCE_DRUID_MASTER_URL: jdbc:mysql://mes-mysql:3306/${MYSQL_DATABASE}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_DRUID_MASTER_USERNAME: ${MYSQL_USER}
+      SPRING_DATASOURCE_DRUID_MASTER_PASSWORD: ${MYSQL_PASSWORD}
+      SPRING_REDIS_HOST: mes-redis
+      SPRING_REDIS_PORT: 6379
+      SPRING_REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SPRING_REDIS_DATABASE: 0
+    volumes:
+      - upload_data:/data/mes/uploadPath
+    depends_on:
+      mes-mysql:
+        condition: service_healthy
+      mes-redis:
+        condition: service_healthy
+    networks:
+      - mes_net
+    restart: unless-stopped
+
+  mes-mysql:
+    image: mysql:8.0
+    container_name: mes-mysql
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+      - --default-time-zone=+08:00
+      - --max_connections=300
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - mes_net
+    restart: unless-stopped
+
+  mes-redis:
+    image: redis:7-alpine
+    container_name: mes-redis
+    command: ["sh", "-c", "redis-server --appendonly yes --requirepass \"$${REDIS_PASSWORD}\""]
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - mes_net
+    restart: unless-stopped
+
+  npm:
+    image: jc21/nginx-proxy-manager:latest
+    container_name: mes-npm
+    profiles: ["backup"]
+    ports:
+      - "8443:443"
+      - "8181:81"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - npm_data:/data
+      - npm_letsencrypt:/etc/letsencrypt
+    networks:
+      - mes_net
+    restart: unless-stopped
+
+networks:
+  mes_net:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  redis_data:
+  upload_data:
+  npm_data:
+  npm_letsencrypt:

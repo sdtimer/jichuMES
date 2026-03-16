@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.report.mapper.MesReportMapper">
+
+    <!-- 生产看板数据查询 -->
+    <select id="getDashboardData" resultType="com.ruoyi.report.domain.DashboardVO">
+        SELECT
+            pl.id as lineId,
+            pl.line_name as lineName,
+            pl.status as lineStatus,
+            wo.wo_code as workOrderCode,
+            wo.status as workOrderStatus,
+            wo.material_name as materialName,
+            wo.planned_qty as plannedQty,
+            wo.completed_qty as completedQty,
+            ROUND(wo.completed_qty * 100.0 / NULLIF(wo.planned_qty, 0), 2) as completionRate,
+            COALESCE(today_report.today_qty, 0) as todayQty,
+            COALESCE(today_report.today_length, 0) as todayLength,
+            COALESCE(today_report.today_weight, 0) as todayWeight,
+            COALESCE(quality_stats.qualified_rate, 100.00) as qualifiedRate,
+            COALESCE(equipment_stats.online_count, 0) as equipmentOnlineCount,
+            (SELECT COUNT(*) FROM mes_equipment WHERE line_id = pl.id AND del_flag = 0) as equipmentTotalCount,
+            COALESCE(exception_stats.pending_count, 0) as pendingExceptionCount
+        FROM mes_production_line pl
+        LEFT JOIN mes_work_order wo ON wo.line_id = pl.id
+            AND wo.status IN ('IN_PROGRESS', 'PAUSED')
+            AND wo.del_flag = 0
+        LEFT JOIN (
+            SELECT
+                line_id,
+                SUM(output_qty) as today_qty,
+                SUM(length) as today_length,
+                SUM(weight) as today_weight
+            FROM mes_work_report
+            WHERE report_time >= CURDATE()
+                AND report_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+                AND report_type = 'NORMAL'
+                AND del_flag = 0
+            GROUP BY line_id
+        ) today_report ON today_report.line_id = pl.id
+        LEFT JOIN (
+            SELECT
+                wo.line_id,
+                ROUND(SUM(wr.good_qty) * 100.0 / NULLIF(SUM(wr.output_qty), 0), 2) as qualified_rate
+            FROM mes_work_report wr
+            JOIN mes_work_order wo ON wr.wo_id = wo.id
+            WHERE wr.report_time >= CURDATE()
+                AND wr.report_time &lt; DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+                AND wr.del_flag = 0
+            GROUP BY wo.line_id
+        ) quality_stats ON quality_stats.line_id = pl.id
+        LEFT JOIN (
+            SELECT line_id, COUNT(*) as online_count
+            FROM mes_equipment
+            WHERE status = 1 AND del_flag = 0
+            GROUP BY line_id
+        ) equipment_stats ON equipment_stats.line_id = pl.id
+        LEFT JOIN (
+            SELECT line_id, COUNT(*) as pending_count
+            FROM mes_exception
+            WHERE status IN ('REPORTED', 'ASSIGNED', 'HANDLING')
+                AND del_flag = 0
+            GROUP BY line_id
+        ) exception_stats ON exception_stats.line_id = pl.id
+        WHERE pl.id = #{lineId}
+            AND pl.del_flag = 0
+        LIMIT 1
+    </select>
+
+    <!-- 日产量报表查询 -->
+    <select id="getDailyReport" resultType="com.ruoyi.report.domain.DailyReportVO">
+        SELECT
+            DATE(wr.report_time) as reportDate,
+            pl.line_name as lineName,
+            m.material_name as materialName,
+            wo.planned_qty as plannedQty,
+            SUM(wr.output_qty) as actualQty,
+            SUM(wr.length) as actualLength,
+            SUM(wr.weight) as actualWeight,
+            SUM(wr.good_qty) as qualifiedQty,
+            SUM(wr.defect_qty) as defectiveQty,
+            ROUND(SUM(wr.good_qty) * 100.0 / NULLIF(SUM(wr.output_qty), 0), 2) as qualifiedRate
+        FROM mes_work_report wr
+        JOIN mes_work_order wo ON wr.wo_id = wo.id AND wo.del_flag = 0
+        JOIN mes_production_line pl ON wo.line_id = pl.id AND pl.del_flag = 0
+        JOIN mes_material m ON wo.material_id = m.id AND m.del_flag = 0
+        WHERE wr.report_type = 'NORMAL'
+            AND wr.del_flag = 0
+            <if test="startDate != null and startDate != ''">
+                AND wr.report_time &gt;= CONCAT(#{startDate}, ' 00:00:00')
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND wr.report_time &lt; DATE_ADD(CONCAT(#{endDate}, ' 00:00:00'), INTERVAL 1 DAY)
+            </if>
+            <if test="lineId != null">
+                AND wo.line_id = #{lineId}
+            </if>
+            <if test="materialId != null">
+                AND wo.material_id = #{materialId}
+            </if>
+        GROUP BY DATE(wr.report_time), wo.line_id, wo.material_id, pl.line_name, m.material_name, wo.planned_qty
+        ORDER BY reportDate DESC, lineName
+    </select>
+
+    <!-- 月产量报表查询 -->
+    <select id="getMonthlyReport" resultType="com.ruoyi.report.domain.MonthlyReportVO">
+        SELECT
+            DATE_FORMAT(wr.report_time, '%Y-%m') as yearMonth,
+            pl.line_name as lineName,
+            m.material_name as materialName,
+            SUM(wr.output_qty) as totalQty,
+            SUM(wr.length) as totalLength,
+            SUM(wr.weight) as totalWeight,
+            SUM(wr.good_qty) as totalQualified,
+            SUM(wr.defect_qty) as totalDefective,
+            ROUND(SUM(wr.good_qty) * 100.0 / NULLIF(SUM(wr.output_qty), 0), 2) as qualifiedRate,
+            COUNT(DISTINCT wo.id) as workOrderCount
+        FROM mes_work_report wr
+        JOIN mes_work_order wo ON wr.wo_id = wo.id AND wo.del_flag = 0
+        JOIN mes_production_line pl ON wo.line_id = pl.id AND pl.del_flag = 0
+        JOIN mes_material m ON wo.material_id = m.id AND m.del_flag = 0
+        WHERE wr.report_type = 'NORMAL'
+            AND wr.del_flag = 0
+            <if test="yearMonth != null and yearMonth != ''">
+                AND DATE_FORMAT(wr.report_time, '%Y-%m') = #{yearMonth}
+            </if>
+            <if test="lineId != null">
+                AND wo.line_id = #{lineId}
+            </if>
+            <if test="materialId != null">
+                AND wo.material_id = #{materialId}
+            </if>
+        GROUP BY DATE_FORMAT(wr.report_time, '%Y-%m'), wo.line_id, wo.material_id, pl.line_name, m.material_name
+        ORDER BY yearMonth DESC, lineName
+    </select>
+
+    <!-- 异常统计查询 -->
+    <select id="getExceptionStats" resultType="com.ruoyi.report.domain.ExceptionStatsVO">
+        SELECT
+            exception_type as exceptionType,
+            severity as exceptionLevel,
+            COUNT(*) as count,
+            ROUND(AVG(TIMESTAMPDIFF(MINUTE, report_time, handle_time)), 2) as avgHandleTime,
+            ROUND(MIN(TIMESTAMPDIFF(MINUTE, report_time, handle_time)), 2) as minHandleTime,
+            ROUND(MAX(TIMESTAMPDIFF(MINUTE, report_time, handle_time)), 2) as maxHandleTime
+        FROM mes_exception
+        WHERE del_flag = 0
+            AND handle_time IS NOT NULL
+            <if test="startDate != null and startDate != ''">
+                AND report_time &gt;= CONCAT(#{startDate}, ' 00:00:00')
+            </if>
+            <if test="endDate != null and endDate != ''">
+                AND report_time &lt; DATE_ADD(CONCAT(#{endDate}, ' 00:00:00'), INTERVAL 1 DAY)
+            </if>
+            <if test="exceptionType != null and exceptionType != ''">
+                AND exception_type = #{exceptionType}
+            </if>
+            <if test="exceptionLevel != null and exceptionLevel != ''">
+                AND severity = #{exceptionLevel}
+            </if>
+            <if test="lineId != null">
+                AND line_id = #{lineId}
+            </if>
+        GROUP BY exception_type, severity
+        ORDER BY count DESC
+    </select>
+
+</mapper>

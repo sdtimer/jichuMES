@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>基础数据管理 - 总览仪表盘 | 联塑MES</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+<div class="app-layout">
+  <!-- Global Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">LS</div>
+      <div><h1>联塑 MES</h1><div class="subtitle">制造执行系统</div></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-item"><i data-lucide="layout-dashboard"></i><span>生产看板</span></a>
+      <div class="nav-group">
+        <div class="nav-group-header open" onclick="toggleMenu(this)"><i data-lucide="database"></i><span>基础数据管理</span><i data-lucide="chevron-right" class="arrow"></i></div>
+        <div class="nav-group-body open">
+          <a href="index.html" class="nav-item active"><span>数据总览</span></a>
+          <a href="workshop.html" class="nav-item"><span>车间管理</span></a>
+          <a href="production-line.html" class="nav-item"><span>产线管理</span></a>
+          <a href="equipment.html" class="nav-item"><span>设备管理</span></a>
+          <a href="shift.html" class="nav-item"><span>班次管理</span></a>
+          <a href="employee.html" class="nav-item"><span>员工管理</span></a>
+          <a href="material.html" class="nav-item"><span>物料管理</span></a>
+          <a href="relationship.html" class="nav-item"><span>关系总览</span></a>
+        </div>
+      </div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="clipboard-list"></i><span>生产计划</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="../生产计划/order.html" class="nav-item"><span>生产订单</span></a><a href="../生产计划/workorder.html" class="nav-item"><span>工单管理</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="play-circle"></i><span>生产执行</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="../生产执行/execution.html" class="nav-item"><span>生产操作</span></a><a href="../生产执行/report.html" class="nav-item"><span>报工记录</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="shield-check"></i><span>质量管理</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="#" class="nav-item"><span>质检记录</span></a><a href="#" class="nav-item"><span>异常管理</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="bar-chart-3"></i><span>数据分析</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="#" class="nav-item"><span>日产量报表</span></a><a href="#" class="nav-item"><span>月产量报表</span></a><a href="#" class="nav-item"><span>异常统计</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="settings"></i><span>系统管理</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="#" class="nav-item"><span>用户管理</span></a><a href="#" class="nav-item"><span>角色管理</span></a><a href="#" class="nav-item"><span>菜单管理</span></a><a href="#" class="nav-item"><span>字典管理</span></a></div></div>
+    </nav>
+    <div class="sidebar-footer"><div class="avatar">A</div><div class="user-info"><div class="user-name">Admin</div><div class="user-role">系统管理员</div></div></div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="page-title">总览仪表盘</span>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box" style="width:240px">
+          <i data-lucide="search"></i>
+          <input type="text" placeholder="搜索车间、产线、设备...">
+        </div>
+        <button class="btn btn-outline btn-sm"><i data-lucide="refresh-cw"></i> 刷新</button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- KPI Cards -->
+      <div class="kpi-grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">
+        <div class="kpi-card">
+          <div class="kpi-icon blue"><i data-lucide="warehouse"></i></div>
+          <div class="kpi-info">
+            <div class="kpi-label">车间总数</div>
+            <div class="kpi-value">3</div>
+            <div class="kpi-change up">2 挤出 · 1 辅助</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon green"><i data-lucide="cable"></i></div>
+          <div class="kpi-info">
+            <div class="kpi-label">生产线总数</div>
+            <div class="kpi-value">8</div>
+            <div class="kpi-change up">全部 PIPE 类型</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon orange"><i data-lucide="cog"></i></div>
+          <div class="kpi-info">
+            <div class="kpi-label">设备总数</div>
+            <div class="kpi-value">55</div>
+            <div class="kpi-change">10 种设备类型</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:#FEF3C7;color:#D97706"><i data-lucide="clock"></i></div>
+          <div class="kpi-info">
+            <div class="kpi-label">班次数</div>
+            <div class="kpi-value">2</div>
+            <div class="kpi-change">白班 · 夜班</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:#DBEAFE;color:#2563EB"><i data-lucide="users"></i></div>
+          <div class="kpi-info">
+            <div class="kpi-label">员工总数</div>
+            <div class="kpi-value">12</div>
+            <div class="kpi-change up">3 种岗位</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:#F3E8FF;color:#9333EA"><i data-lucide="package"></i></div>
+          <div class="kpi-info">
+            <div class="kpi-label">物料总数</div>
+            <div class="kpi-value">10</div>
+            <div class="kpi-change">3 大类</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon purple"><i data-lucide="wifi"></i></div>
+          <div class="kpi-info">
+            <div class="kpi-label">IOT 在线率</div>
+            <div class="kpi-value">37.5%</div>
+            <div class="kpi-change">3/8 产线已启用</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row 1 -->
+      <div class="grid-2 mb-6">
+        <div class="card">
+          <div class="card-header">
+            <h3><i data-lucide="bar-chart-3" style="width:16px;height:16px"></i> 各车间设备分布</h3>
+          </div>
+          <div class="card-body">
+            <canvas id="workshopEquipChart" height="260"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3><i data-lucide="pie-chart" style="width:16px;height:16px"></i> 设备类型分布</h3>
+          </div>
+          <div class="card-body">
+            <canvas id="equipTypeChart" height="260"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row 2 -->
+      <div class="grid-2 mb-6">
+        <div class="card">
+          <div class="card-header">
+            <h3><i data-lucide="users" style="width:16px;height:16px"></i> 员工岗位分布</h3>
+          </div>
+          <div class="card-body">
+            <canvas id="empPosChart" height="260"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3><i data-lucide="bar-chart-3" style="width:16px;height:16px"></i> 各车间人员 · 班次分布</h3>
+          </div>
+          <div class="card-body">
+            <canvas id="wsShiftChart" height="260"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Production Lines Table -->
+      <div class="card">
+        <div class="card-header">
+          <h3><i data-lucide="list" style="width:16px;height:16px"></i> 产线概览</h3>
+          <div class="flex gap-2">
+            <button class="btn btn-outline btn-sm"><i data-lucide="filter"></i> 筛选</button>
+            <button class="btn btn-primary btn-sm"><i data-lucide="download"></i> 导出</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:0">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>产线编码</th>
+                <th>产线名称</th>
+                <th>所属车间</th>
+                <th>产能 (kg/h)</th>
+                <th>设备数</th>
+                <th>IOT</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="font-mono">PL001</td><td>一号管材产线</td><td>一号挤出车间</td><td>120</td><td>6</td><td><span class="badge badge-slate">未启用</span></td><td><span class="badge badge-success">正常</span></td></tr>
+              <tr><td class="font-mono">PL002</td><td>挤出生产线2</td><td>一号挤出车间</td><td>80</td><td>6</td><td><span class="badge badge-slate">未启用</span></td><td><span class="badge badge-success">正常</span></td></tr>
+              <tr><td class="font-mono">PL003</td><td>PVC高速管材线</td><td>一号挤出车间</td><td>1,050</td><td>7</td><td><span class="badge badge-info">已启用</span></td><td><span class="badge badge-success">正常</span></td></tr>
+              <tr><td class="font-mono">PL004</td><td>PVC发泡芯层管线</td><td>一号挤出车间</td><td>500</td><td>7</td><td><span class="badge badge-slate">未启用</span></td><td><span class="badge badge-success">正常</span></td></tr>
+              <tr><td class="font-mono">PL005</td><td>HDPE大口径管材线</td><td>二号挤出车间</td><td>2,200</td><td>8</td><td><span class="badge badge-info">已启用</span></td><td><span class="badge badge-success">正常</span></td></tr>
+              <tr><td class="font-mono">PL006</td><td>HDPE小口径盘管线</td><td>二号挤出车间</td><td>800</td><td>7</td><td><span class="badge badge-info">已启用</span></td><td><span class="badge badge-success">正常</span></td></tr>
+              <tr><td class="font-mono">PL007</td><td>PPR双管产线</td><td>二号挤出车间</td><td>350</td><td>7</td><td><span class="badge badge-slate">未启用</span></td><td><span class="badge badge-success">正常</span></td></tr>
+              <tr><td class="font-mono">PL008</td><td>PERT地暖管产线</td><td>二号挤出车间</td><td>300</td><td>7</td><td><span class="badge badge-slate">未启用</span></td><td><span class="badge badge-success">正常</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <!-- Material Overview Table -->
+      <div class="card" style="margin-top:24px">
+        <div class="card-header">
+          <h3><i data-lucide="package" style="width:16px;height:16px"></i> 物料概览</h3>
+          <a href="material.html" class="btn btn-outline btn-sm">查看全部 →</a>
+        </div>
+        <div class="card-body" style="padding:0">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>物料编码</th>
+                <th>物料名称</th>
+                <th>类型</th>
+                <th>大类</th>
+                <th>规格型号</th>
+                <th>单位</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="font-mono">MAT-PVC-001</td><td>PVC树脂粉 SG-5</td><td><span class="badge badge-info">原材料</span></td><td>PVC</td><td>SG-5 K=65-67</td><td>kg</td><td><span class="badge badge-success">正常</span></td></tr>
+              <tr><td class="font-mono">MAT-HDPE-001</td><td>HDPE原料 PE100</td><td><span class="badge badge-info">原材料</span></td><td>HDPE</td><td>PE100 MFR=0.3</td><td>kg</td><td><span class="badge badge-success">正常</span></td></tr>
+              <tr><td class="font-mono">FIN-PVC-110</td><td>PVC给水管 DN110</td><td><span class="badge badge-success">成品</span></td><td>PVC</td><td>DN110×4.2mm×4m</td><td>m</td><td><span class="badge badge-success">正常</span></td></tr>
+              <tr><td class="font-mono">FIN-HDPE-315</td><td>HDPE给水管 DN315</td><td><span class="badge badge-success">成品</span></td><td>HDPE</td><td>DN315×18.7mm×12m</td><td>m</td><td><span class="badge badge-success">正常</span></td></tr>
+              <tr><td class="font-mono">SEMI-PVC-MIX</td><td>PVC干混料</td><td><span class="badge" style="background:#FEF3C7;color:#D97706">半成品</span></td><td>PVC</td><td>配方A 高速混合</td><td>kg</td><td><span class="badge badge-success">正常</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+lucide.createIcons();
+function toggleMenu(header) { header.classList.toggle('open'); header.nextElementSibling.classList.toggle('open'); }
+
+// Workshop Equipment Distribution Chart
+new Chart(document.getElementById('workshopEquipChart'), {
+  type: 'bar',
+  data: {
+    labels: ['一号挤出车间', '二号挤出车间', '辅助车间'],
+    datasets: [{
+      label: '设备数量',
+      data: [26, 29, 0],
+      backgroundColor: ['#64748B', '#F97316', '#94A3B8'],
+      borderRadius: 6,
+      barThickness: 48
+    },{
+      label: '产线数量',
+      data: [4, 4, 0],
+      backgroundColor: ['#3B82F6', '#22C55E', '#94A3B8'],
+      borderRadius: 6,
+      barThickness: 48
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { font: { family: 'Fira Sans' }}}},
+    scales: {
+      y: { beginAtZero: true, grid: { color: '#F1F5F9' }},
+      x: { grid: { display: false }}
+    }
+  }
+});
+
+// Equipment Type Distribution Chart
+new Chart(document.getElementById('equipTypeChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['挤出机', '管材模头', '真空定径水箱', '冷却水箱', '牵引机', '切割机', '其他'],
+    datasets: [{
+      data: [10, 8, 8, 7, 8, 8, 6],
+      backgroundColor: ['#64748B','#F97316','#3B82F6','#22C55E','#A855F7','#EAB308','#94A3B8'],
+      borderWidth: 2,
+      borderColor: '#fff'
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'right', labels: { font: { family: 'Fira Sans', size: 12 }, padding: 12 }}
+    }
+  }
+});
+
+// Employee Position Distribution Chart
+new Chart(document.getElementById('empPosChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['操作员','质检员','主管'],
+    datasets: [{
+      data: [7,3,2],
+      backgroundColor: ['#3B82F6','#F59E0B','#A855F7'],
+      borderWidth: 2,
+      borderColor: '#fff'
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'right', labels: { font: { family: 'Fira Sans', size: 12 }, padding: 14 }}
+    }
+  }
+});
+
+// Workshop-Shift Employee Distribution Chart
+new Chart(document.getElementById('wsShiftChart'), {
+  type: 'bar',
+  data: {
+    labels: ['一号挤出车间','二号挤出车间'],
+    datasets: [
+      { label: '白班', data: [4,3], backgroundColor: '#F97316', borderRadius: 6, barThickness: 36 },
+      { label: '夜班', data: [2,3], backgroundColor: '#64748B', borderRadius: 6, barThickness: 36 }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { font: { family: 'Fira Sans' }}}},
+    scales: {
+      y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#F1F5F9' }},
+      x: { grid: { display: false }}
+    }
+  }
+});
+</script>
+</body>
+</html>

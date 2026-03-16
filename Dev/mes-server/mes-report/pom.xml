@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>mes</artifactId>
+        <groupId>com.ruoyi</groupId>
+        <version>3.9.1</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <artifactId>mes-report</artifactId>
+
+    <description>
+        MES数据分析报表模块（生产看板/日报/月报/异常统计）
+    </description>
+
+    <dependencies>
+
+        <!-- 通用工具-->
+        <dependency>
+            <groupId>com.ruoyi</groupId>
+            <artifactId>mes-common</artifactId>
+        </dependency>
+
+        <!-- 基础数据模块-->
+        <dependency>
+            <groupId>com.ruoyi</groupId>
+            <artifactId>mes-basedata</artifactId>
+        </dependency>
+
+        <!-- 生产管理模块-->
+        <dependency>
+            <groupId>com.ruoyi</groupId>
+            <artifactId>mes-production</artifactId>
+        </dependency>
+
+        <!-- 单元测试 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+</project>

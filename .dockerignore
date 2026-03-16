@@ -1,0 +1,7 @@
+.git
+.gitignore
+.DS_Store
+**/target
+**/node_modules
+liansu-mes-dev-20260213.zip
+reseach

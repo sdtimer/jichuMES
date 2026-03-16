@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>物料管理 | 联塑MES</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* Filter Bar */
+    .filter-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px 20px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;margin-bottom:20px}
+    .filter-bar select,.filter-bar input{padding:7px 12px;border:1px solid #E2E8F0;border-radius:8px;font-size:13px;color:#1E293B;background:white;min-width:140px;font-family:'Fira Sans',sans-serif}
+    .filter-bar select:focus,.filter-bar input:focus{outline:none;border-color:#F97316;box-shadow:0 0 0 3px rgba(249,115,22,0.1)}
+    .filter-bar .filter-label{font-size:12px;color:#64748B;font-weight:500}
+
+    /* Stats mini cards */
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+    .stat-mini{background:white;border:1px solid #E2E8F0;border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+    .stat-mini .sm-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+    .stat-mini .sm-icon svg{width:18px;height:18px}
+    .stat-mini .sm-info{flex:1}
+    .stat-mini .sm-label{font-size:11px;color:#94A3B8;margin-bottom:2px}
+    .stat-mini .sm-value{font-size:20px;font-weight:700;color:#1E293B}
+    .stat-mini .sm-sub{font-size:11px;color:#64748B;margin-top:1px}
+
+    /* Material type badges */
+    .mt-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:500}
+    .mt-badge.raw{background:#DBEAFE;color:#2563EB}
+    .mt-badge.finished{background:#DCFCE7;color:#16A34A}
+    .mt-badge.semi{background:#FEF3C7;color:#D97706}
+
+    /* Expandable row */
+    .expand-row{display:none;background:#FAFBFC}
+    .expand-row.show{display:table-row}
+    .expand-content{padding:12px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+    .expand-field{display:flex;flex-direction:column;gap:2px}
+    .expand-field .ef-label{font-size:10px;color:#94A3B8;text-transform:uppercase;letter-spacing:0.5px}
+    .expand-field .ef-value{font-size:13px;color:#334155;font-family:'Fira Code',monospace}
+    .expand-toggle{cursor:pointer;color:#64748B;transition:all 200ms}
+    .expand-toggle:hover{color:#F97316}
+    .expand-toggle svg{width:14px;height:14px;transition:transform 200ms}
+    .expand-toggle.open svg{transform:rotate(90deg)}
+
+    /* Row actions */
+    .row-actions{display:flex;gap:4px}
+    .row-actions button{width:28px;height:28px;border:1px solid #E2E8F0;border-radius:6px;background:white;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 200ms;color:#64748B}
+    .row-actions button:hover{border-color:#F97316;color:#F97316;background:#FFF7ED}
+    .row-actions button svg{width:13px;height:13px}
+
+    /* Modal */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:1000;align-items:center;justify-content:center}
+    .modal-overlay.show{display:flex}
+    .modal{background:white;border-radius:16px;width:640px;max-width:90vw;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.15)}
+    .modal-header{padding:20px 24px;border-bottom:1px solid #E2E8F0;display:flex;align-items:center;justify-content:space-between}
+    .modal-header h3{font-size:16px;font-weight:600;color:#1E293B}
+    .modal-close{width:32px;height:32px;border:none;background:#F1F5F9;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#64748B;transition:all 200ms}
+    .modal-close:hover{background:#FEE2E2;color:#EF4444}
+    .modal-close svg{width:16px;height:16px}
+    .modal-body{padding:24px}
+    .form-group{margin-bottom:16px}
+    .form-group label{display:block;font-size:13px;font-weight:500;color:#475569;margin-bottom:6px}
+    .form-group label .required{color:#EF4444;margin-left:2px}
+    .form-group input,.form-group select,.form-group textarea{width:100%;padding:8px 12px;border:1px solid #E2E8F0;border-radius:8px;font-size:13px;color:#1E293B;background:white;transition:border-color 200ms;font-family:'Fira Sans',sans-serif;box-sizing:border-box}
+    .form-group input:focus,.form-group select:focus{outline:none;border-color:#F97316;box-shadow:0 0 0 3px rgba(249,115,22,0.1)}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    .modal-footer{padding:16px 24px;border-top:1px solid #E2E8F0;display:flex;justify-content:flex-end;gap:8px}
+    .form-section{font-size:13px;font-weight:600;color:#1E293B;margin:20px 0 12px;padding-bottom:8px;border-bottom:1px solid #F1F5F9}
+    .form-section:first-child{margin-top:0}
+
+    @media(max-width:1024px){
+      .stats-row{grid-template-columns:repeat(2,1fr)}
+      .filter-bar{flex-direction:column;align-items:stretch}
+    }
+    @media(max-width:768px){
+      .stats-row{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><div class="logo">LS</div><div><h1>联塑 MES</h1><div class="subtitle">制造执行系统</div></div></div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-item"><i data-lucide="layout-dashboard"></i><span>生产看板</span></a>
+      <div class="nav-group"><div class="nav-group-header open" onclick="toggleMenu(this)"><i data-lucide="database"></i><span>基础数据管理</span><i data-lucide="chevron-right" class="arrow"></i></div>
+        <div class="nav-group-body open">
+          <a href="index.html" class="nav-item"><span>数据总览</span></a>
+          <a href="workshop.html" class="nav-item"><span>车间管理</span></a>
+          <a href="production-line.html" class="nav-item"><span>产线管理</span></a>
+          <a href="equipment.html" class="nav-item"><span>设备管理</span></a>
+          <a href="shift.html" class="nav-item"><span>班次管理</span></a>
+          <a href="employee.html" class="nav-item"><span>员工管理</span></a>
+          <a href="material.html" class="nav-item active"><span>物料管理</span></a>
+          <a href="relationship.html" class="nav-item"><span>关系总览</span></a>
+        </div>
+      </div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="clipboard-list"></i><span>生产计划</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="../生产计划/order.html" class="nav-item"><span>生产订单</span></a><a href="../生产计划/workorder.html" class="nav-item"><span>工单管理</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="play-circle"></i><span>生产执行</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="../生产执行/execution.html" class="nav-item"><span>生产操作</span></a><a href="../生产执行/report.html" class="nav-item"><span>报工记录</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="shield-check"></i><span>质量管理</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="#" class="nav-item"><span>质检记录</span></a><a href="#" class="nav-item"><span>异常管理</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="bar-chart-3"></i><span>数据分析</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="#" class="nav-item"><span>日产量报表</span></a><a href="#" class="nav-item"><span>月产量报表</span></a><a href="#" class="nav-item"><span>异常统计</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="settings"></i><span>系统管理</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="#" class="nav-item"><span>用户管理</span></a><a href="#" class="nav-item"><span>角色管理</span></a><a href="#" class="nav-item"><span>菜单管理</span></a><a href="#" class="nav-item"><span>字典管理</span></a></div></div>
+    </nav>
+    <div class="sidebar-footer"><div class="avatar">A</div><div class="user-info"><div class="user-name">Admin</div><div class="user-role">系统管理员</div></div></div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left"><span class="page-title">物料管理</span></div>
+      <div class="topbar-right">
+        <div class="search-box" style="width:220px"><i data-lucide="search"></i><input type="text" placeholder="搜索物料编码/名称..."></div>
+        <button class="btn btn-outline btn-sm"><i data-lucide="upload"></i> 导入</button>
+        <button class="btn btn-outline btn-sm"><i data-lucide="download"></i> 导出</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal()"><i data-lucide="plus"></i> 新增物料</button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- Stats Row -->
+      <div class="stats-row">
+        <div class="stat-mini">
+          <div class="sm-icon" style="background:#DBEAFE;color:#2563EB"><i data-lucide="package"></i></div>
+          <div class="sm-info"><div class="sm-label">物料总数</div><div class="sm-value">10</div><div class="sm-sub">3 种类型</div></div>
+        </div>
+        <div class="stat-mini">
+          <div class="sm-icon" style="background:#DBEAFE;color:#2563EB"><i data-lucide="flask-conical"></i></div>
+          <div class="sm-info"><div class="sm-label">原材料</div><div class="sm-value">4</div><div class="sm-sub">RAW_MATERIAL</div></div>
+        </div>
+        <div class="stat-mini">
+          <div class="sm-icon" style="background:#DCFCE7;color:#16A34A"><i data-lucide="box"></i></div>
+          <div class="sm-info"><div class="sm-label">成品</div><div class="sm-value">4</div><div class="sm-sub">FINISHED</div></div>
+        </div>
+        <div class="stat-mini">
+          <div class="sm-icon" style="background:#FEF3C7;color:#D97706"><i data-lucide="layers"></i></div>
+          <div class="sm-info"><div class="sm-label">半成品</div><div class="sm-value">2</div><div class="sm-sub">SEMI</div></div>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <span class="filter-label">筛选：</span>
+        <select>
+          <option value="">全部类型</option>
+          <option>原材料</option>
+          <option>成品</option>
+          <option>半成品</option>
+        </select>
+        <select>
+          <option value="">全部大类</option>
+          <option>PVC</option>
+          <option>HDPE</option>
+          <option>PPR</option>
+          <option>PERT</option>
+        </select>
+        <select>
+          <option value="">全部产品系列</option>
+          <option>给水管</option>
+          <option>排水管</option>
+          <option>地暖管</option>
+          <option>原料</option>
+        </select>
+        <select>
+          <option value="">全部状态</option>
+          <option>正常</option>
+          <option>停用</option>
+        </select>
+        <button class="btn btn-outline btn-sm" style="margin-left:auto"><i data-lucide="rotate-ccw" style="width:14px;height:14px"></i> 重置</button>
+      </div>
+
+      <!-- Material Table -->
+      <div class="card">
+        <div class="card-header">
+          <h3><i data-lucide="list" style="width:16px;height:16px"></i> 物料列表 <span style="font-size:12px;color:#94A3B8;font-weight:400">共 10 条记录</span></h3>
+        </div>
+        <div class="card-body" style="padding:0;overflow-x:auto">
+          <table class="data-table" id="materialTable">
+            <thead>
+              <tr>
+                <th style="width:36px"></th>
+                <th>物料编码</th>
+                <th>物料名称</th>
+                <th>类型</th>
+                <th>物料大类</th>
+                <th>产品系列</th>
+                <th>规格型号</th>
+                <th>单位</th>
+                <th>标准米重</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Row 1 -->
+              <tr>
+                <td><span class="expand-toggle" onclick="toggleExpand(this,'exp1')"><i data-lucide="chevron-right"></i></span></td>
+                <td class="font-mono">MAT-PVC-001</td>
+                <td>PVC树脂粉 SG-5</td>
+                <td><span class="mt-badge raw">原材料</span></td>
+                <td>PVC</td>
+                <td>原料</td>
+                <td>SG-5 K=65-67</td>
+                <td>kg</td>
+                <td>—</td>
+                <td><span class="badge badge-success">正常</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+              <tr class="expand-row" id="exp1"><td colspan="11"><div class="expand-content">
+                <div class="expand-field"><span class="ef-label">米重上限</span><span class="ef-value">—</span></div>
+                <div class="expand-field"><span class="ef-label">米重下限</span><span class="ef-value">—</span></div>
+                <div class="expand-field"><span class="ef-label">包装重量</span><span class="ef-value">25.000 kg</span></div>
+                <div class="expand-field"><span class="ef-label">ERP编码</span><span class="ef-value">ERP-PVC-001</span></div>
+                <div class="expand-field"><span class="ef-label">ERP同步时间</span><span class="ef-value">2026-02-01 10:30</span></div>
+              </div></td></tr>
+
+              <!-- Row 2 -->
+              <tr>
+                <td><span class="expand-toggle" onclick="toggleExpand(this,'exp2')"><i data-lucide="chevron-right"></i></span></td>
+                <td class="font-mono">MAT-HDPE-001</td>
+                <td>HDPE原料 PE100</td>
+                <td><span class="mt-badge raw">原材料</span></td>
+                <td>HDPE</td>
+                <td>原料</td>
+                <td>PE100 MFR=0.3</td>
+                <td>kg</td>
+                <td>—</td>
+                <td><span class="badge badge-success">正常</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+              <tr class="expand-row" id="exp2"><td colspan="11"><div class="expand-content">
+                <div class="expand-field"><span class="ef-label">米重上限</span><span class="ef-value">—</span></div>
+                <div class="expand-field"><span class="ef-label">米重下限</span><span class="ef-value">—</span></div>
+                <div class="expand-field"><span class="ef-label">包装重量</span><span class="ef-value">25.000 kg</span></div>
+                <div class="expand-field"><span class="ef-label">ERP编码</span><span class="ef-value">ERP-HDPE-001</span></div>
+                <div class="expand-field"><span class="ef-label">ERP同步时间</span><span class="ef-value">2026-02-01 10:30</span></div>
+              </div></td></tr>
+
+              <!-- Row 3 -->
+              <tr>
+                <td><span class="expand-toggle" onclick="toggleExpand(this,'exp3')"><i data-lucide="chevron-right"></i></span></td>
+                <td class="font-mono">MAT-PPR-001</td>
+                <td>PPR原料 RA130E</td>
+                <td><span class="mt-badge raw">原材料</span></td>
+                <td>PPR</td>
+                <td>原料</td>
+                <td>RA130E MFR=0.3</td>
+                <td>kg</td>
+                <td>—</td>
+                <td><span class="badge badge-success">正常</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+              <tr class="expand-row" id="exp3"><td colspan="11"><div class="expand-content">
+                <div class="expand-field"><span class="ef-label">米重上限</span><span class="ef-value">—</span></div>
+                <div class="expand-field"><span class="ef-label">米重下限</span><span class="ef-value">—</span></div>
+                <div class="expand-field"><span class="ef-label">包装重量</span><span class="ef-value">25.000 kg</span></div>
+                <div class="expand-field"><span class="ef-label">ERP编码</span><span class="ef-value">ERP-PPR-001</span></div>
+                <div class="expand-field"><span class="ef-label">ERP同步时间</span><span class="ef-value">2026-01-20 14:00</span></div>
+              </div></td></tr>
+
+              <!-- Row 4 -->
+              <tr>
+                <td><span class="expand-toggle" onclick="toggleExpand(this,'exp4')"><i data-lucide="chevron-right"></i></span></td>
+                <td class="font-mono">MAT-PERT-001</td>
+                <td>PERT原料 II型</td>
+                <td><span class="mt-badge raw">原材料</span></td>
+                <td>PERT</td>
+                <td>原料</td>
+                <td>PERT-II MFR=0.8</td>
+                <td>kg</td>
+                <td>—</td>
+                <td><span class="badge badge-success">正常</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+              <tr class="expand-row" id="exp4"><td colspan="11"><div class="expand-content">
+                <div class="expand-field"><span class="ef-label">米重上限</span><span class="ef-value">—</span></div>
+                <div class="expand-field"><span class="ef-label">米重下限</span><span class="ef-value">—</span></div>
+                <div class="expand-field"><span class="ef-label">包装重量</span><span class="ef-value">25.000 kg</span></div>
+                <div class="expand-field"><span class="ef-label">ERP编码</span><span class="ef-value">ERP-PERT-001</span></div>
+                <div class="expand-field"><span class="ef-label">ERP同步时间</span><span class="ef-value">2026-01-20 14:00</span></div>
+              </div></td></tr>
+
+              <!-- Row 5 - Finished -->
+              <tr>
+                <td><span class="expand-toggle" onclick="toggleExpand(this,'exp5')"><i data-lucide="chevron-right"></i></span></td>
+                <td class="font-mono">FIN-PVC-110</td>
+                <td>PVC给水管 DN110</td>
+                <td><span class="mt-badge finished">成品</span></td>
+                <td>PVC</td>
+                <td>给水管</td>
+                <td>DN110×4.2mm×4m</td>
+                <td>m</td>
+                <td>1.450</td>
+                <td><span class="badge badge-success">正常</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+              <tr class="expand-row" id="exp5"><td colspan="11"><div class="expand-content">
+                <div class="expand-field"><span class="ef-label">米重上限</span><span class="ef-value">1.520 kg/m</span></div>
+                <div class="expand-field"><span class="ef-label">米重下限</span><span class="ef-value">1.380 kg/m</span></div>
+                <div class="expand-field"><span class="ef-label">包装重量</span><span class="ef-value">—</span></div>
+                <div class="expand-field"><span class="ef-label">ERP编码</span><span class="ef-value">ERP-FIN-PVC110</span></div>
+                <div class="expand-field"><span class="ef-label">ERP同步时间</span><span class="ef-value">2026-02-05 09:00</span></div>
+              </div></td></tr>
+
+              <!-- Row 6 -->
+              <tr>
+                <td><span class="expand-toggle" onclick="toggleExpand(this,'exp6')"><i data-lucide="chevron-right"></i></span></td>
+                <td class="font-mono">FIN-HDPE-315</td>
+                <td>HDPE给水管 DN315</td>
+                <td><span class="mt-badge finished">成品</span></td>
+                <td>HDPE</td>
+                <td>给水管</td>
+                <td>DN315×18.7mm×12m</td>
+                <td>m</td>
+                <td>17.200</td>
+                <td><span class="badge badge-success">正常</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+              <tr class="expand-row" id="exp6"><td colspan="11"><div class="expand-content">
+                <div class="expand-field"><span class="ef-label">米重上限</span><span class="ef-value">18.060 kg/m</span></div>
+                <div class="expand-field"><span class="ef-label">米重下限</span><span class="ef-value">16.340 kg/m</span></div>
+                <div class="expand-field"><span class="ef-label">包装重量</span><span class="ef-value">—</span></div>
+                <div class="expand-field"><span class="ef-label">ERP编码</span><span class="ef-value">ERP-FIN-HDPE315</span></div>
+                <div class="expand-field"><span class="ef-label">ERP同步时间</span><span class="ef-value">2026-02-05 09:00</span></div>
+              </div></td></tr>
+
+              <!-- Row 7 -->
+              <tr>
+                <td><span class="expand-toggle" onclick="toggleExpand(this,'exp7')"><i data-lucide="chevron-right"></i></span></td>
+                <td class="font-mono">FIN-PPR-025</td>
+                <td>PPR冷热水管 DN25</td>
+                <td><span class="mt-badge finished">成品</span></td>
+                <td>PPR</td>
+                <td>给水管</td>
+                <td>DN25×4.2mm×4m</td>
+                <td>m</td>
+                <td>0.280</td>
+                <td><span class="badge badge-success">正常</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+              <tr class="expand-row" id="exp7"><td colspan="11"><div class="expand-content">
+                <div class="expand-field"><span class="ef-label">米重上限</span><span class="ef-value">0.294 kg/m</span></div>
+                <div class="expand-field"><span class="ef-label">米重下限</span><span class="ef-value">0.266 kg/m</span></div>
+                <div class="expand-field"><span class="ef-label">包装重量</span><span class="ef-value">—</span></div>
+                <div class="expand-field"><span class="ef-label">ERP编码</span><span class="ef-value">ERP-FIN-PPR25</span></div>
+                <div class="expand-field"><span class="ef-label">ERP同步时间</span><span class="ef-value">2026-02-05 09:00</span></div>
+              </div></td></tr>
+
+              <!-- Row 8 -->
+              <tr>
+                <td><span class="expand-toggle" onclick="toggleExpand(this,'exp8')"><i data-lucide="chevron-right"></i></span></td>
+                <td class="font-mono">FIN-PERT-020</td>
+                <td>PERT地暖管 DN20</td>
+                <td><span class="mt-badge finished">成品</span></td>
+                <td>PERT</td>
+                <td>地暖管</td>
+                <td>DN20×2.0mm×200m/卷</td>
+                <td>m</td>
+                <td>0.115</td>
+                <td><span class="badge badge-success">正常</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+              <tr class="expand-row" id="exp8"><td colspan="11"><div class="expand-content">
+                <div class="expand-field"><span class="ef-label">米重上限</span><span class="ef-value">0.121 kg/m</span></div>
+                <div class="expand-field"><span class="ef-label">米重下限</span><span class="ef-value">0.109 kg/m</span></div>
+                <div class="expand-field"><span class="ef-label">包装重量</span><span class="ef-value">—</span></div>
+                <div class="expand-field"><span class="ef-label">ERP编码</span><span class="ef-value">ERP-FIN-PERT20</span></div>
+                <div class="expand-field"><span class="ef-label">ERP同步时间</span><span class="ef-value">2026-02-05 09:00</span></div>
+              </div></td></tr>
+
+              <!-- Row 9 - Semi -->
+              <tr>
+                <td><span class="expand-toggle" onclick="toggleExpand(this,'exp9')"><i data-lucide="chevron-right"></i></span></td>
+                <td class="font-mono">SEMI-PVC-MIX</td>
+                <td>PVC干混料</td>
+                <td><span class="mt-badge semi">半成品</span></td>
+                <td>PVC</td>
+                <td>原料</td>
+                <td>配方A 高速混合</td>
+                <td>kg</td>
+                <td>—</td>
+                <td><span class="badge badge-success">正常</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+              <tr class="expand-row" id="exp9"><td colspan="11"><div class="expand-content">
+                <div class="expand-field"><span class="ef-label">米重上限</span><span class="ef-value">—</span></div>
+                <div class="expand-field"><span class="ef-label">米重下限</span><span class="ef-value">—</span></div>
+                <div class="expand-field"><span class="ef-label">包装重量</span><span class="ef-value">500.000 kg</span></div>
+                <div class="expand-field"><span class="ef-label">ERP编码</span><span class="ef-value">ERP-SEMI-PVCMIX</span></div>
+                <div class="expand-field"><span class="ef-label">ERP同步时间</span><span class="ef-value">2026-01-28 16:00</span></div>
+              </div></td></tr>
+
+              <!-- Row 10 -->
+              <tr>
+                <td><span class="expand-toggle" onclick="toggleExpand(this,'exp10')"><i data-lucide="chevron-right"></i></span></td>
+                <td class="font-mono">SEMI-HDPE-BLK</td>
+                <td>HDPE黑色母粒</td>
+                <td><span class="mt-badge semi">半成品</span></td>
+                <td>HDPE</td>
+                <td>原料</td>
+                <td>碳黑含量40%</td>
+                <td>kg</td>
+                <td>—</td>
+                <td><span class="badge badge-slate">停用</span></td>
+                <td><div class="row-actions"><button title="编辑"><i data-lucide="pencil"></i></button><button title="删除"><i data-lucide="trash-2"></i></button></div></td>
+              </tr>
+              <tr class="expand-row" id="exp10"><td colspan="11"><div class="expand-content">
+                <div class="expand-field"><span class="ef-label">米重上限</span><span class="ef-value">—</span></div>
+                <div class="expand-field"><span class="ef-label">米重下限</span><span class="ef-value">—</span></div>
+                <div class="expand-field"><span class="ef-label">包装重量</span><span class="ef-value">25.000 kg</span></div>
+                <div class="expand-field"><span class="ef-label">ERP编码</span><span class="ef-value">ERP-SEMI-HDPEBLK</span></div>
+                <div class="expand-field"><span class="ef-label">ERP同步时间</span><span class="ef-value">2026-01-15 11:00</span></div>
+              </div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="matModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>新增物料</h3>
+      <button class="modal-close" onclick="closeModal()"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-section">基本信息</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>物料编码 <span class="required">*</span></label>
+          <input type="text" placeholder="如: MAT-PVC-002">
+        </div>
+        <div class="form-group">
+          <label>物料名称 <span class="required">*</span></label>
+          <input type="text" placeholder="请输入物料名称">
+        </div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group">
+          <label>物料类型 <span class="required">*</span></label>
+          <select>
+            <option value="">请选择</option>
+            <option>原材料 RAW_MATERIAL</option>
+            <option>成品 FINISHED</option>
+            <option>半成品 SEMI</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>物料大类</label>
+          <select>
+            <option value="">请选择</option>
+            <option>PVC</option>
+            <option>HDPE</option>
+            <option>PPR</option>
+            <option>PERT</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>产品系列</label>
+          <select>
+            <option value="">请选择</option>
+            <option>给水管</option>
+            <option>排水管</option>
+            <option>地暖管</option>
+            <option>原料</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>规格型号</label>
+          <input type="text" placeholder="如: DN110×4.2mm×4m">
+        </div>
+        <div class="form-group">
+          <label>计量单位</label>
+          <select>
+            <option>m (米)</option>
+            <option>kg (千克)</option>
+            <option>pcs (件)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-section">米重参数（成品管材）</div>
+      <div class="form-row-3">
+        <div class="form-group">
+          <label>标准米重 (kg/m)</label>
+          <input type="number" step="0.001" placeholder="0.000">
+        </div>
+        <div class="form-group">
+          <label>米重上限 (kg/m)</label>
+          <input type="number" step="0.001" placeholder="0.000">
+        </div>
+        <div class="form-group">
+          <label>米重下限 (kg/m)</label>
+          <input type="number" step="0.001" placeholder="0.000">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>包装重量 (kg)</label>
+          <input type="number" step="0.001" placeholder="0.000">
+        </div>
+        <div class="form-group">
+          <label>ERP物料编码</label>
+          <input type="text" placeholder="ERP系统中的编码">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>备注</label>
+        <textarea rows="2" placeholder="可选填写备注信息" style="width:100%;padding:8px 12px;border:1px solid #E2E8F0;border-radius:8px;font-size:13px;font-family:'Fira Sans',sans-serif;box-sizing:border-box"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary btn-sm" onclick="closeModal()">确认</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleMenu(header) { header.classList.toggle('open'); header.nextElementSibling.classList.toggle('open'); }
+function openModal() { document.getElementById('matModal').classList.add('show'); }
+function closeModal() { document.getElementById('matModal').classList.remove('show'); }
+
+function toggleExpand(toggle, rowId) {
+  toggle.classList.toggle('open');
+  document.getElementById(rowId).classList.toggle('show');
+  lucide.createIcons();
+}
+
+lucide.createIcons();
+</script>
+</body>
+</html>

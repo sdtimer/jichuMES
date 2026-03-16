@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>车间管理 | 联塑MES</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><div class="logo">LS</div><div><h1>联塑 MES</h1><div class="subtitle">制造执行系统</div></div></div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-item"><i data-lucide="layout-dashboard"></i><span>生产看板</span></a>
+      <div class="nav-group"><div class="nav-group-header open" onclick="toggleMenu(this)"><i data-lucide="database"></i><span>基础数据管理</span><i data-lucide="chevron-right" class="arrow"></i></div>
+        <div class="nav-group-body open">
+          <a href="index.html" class="nav-item"><span>数据总览</span></a>
+          <a href="workshop.html" class="nav-item active"><span>车间管理</span></a>
+          <a href="production-line.html" class="nav-item"><span>产线管理</span></a>
+          <a href="equipment.html" class="nav-item"><span>设备管理</span></a>
+          <a href="shift.html" class="nav-item"><span>班次管理</span></a>
+          <a href="employee.html" class="nav-item"><span>员工管理</span></a>
+          <a href="material.html" class="nav-item"><span>物料管理</span></a>
+          <a href="relationship.html" class="nav-item"><span>关系总览</span></a>
+        </div>
+      </div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="clipboard-list"></i><span>生产计划</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="../生产计划/order.html" class="nav-item"><span>生产订单</span></a><a href="../生产计划/workorder.html" class="nav-item"><span>工单管理</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="play-circle"></i><span>生产执行</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="../生产执行/execution.html" class="nav-item"><span>生产操作</span></a><a href="../生产执行/report.html" class="nav-item"><span>报工记录</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="shield-check"></i><span>质量管理</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="#" class="nav-item"><span>质检记录</span></a><a href="#" class="nav-item"><span>异常管理</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="bar-chart-3"></i><span>数据分析</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="#" class="nav-item"><span>日产量报表</span></a><a href="#" class="nav-item"><span>月产量报表</span></a><a href="#" class="nav-item"><span>异常统计</span></a></div></div>
+      <div class="nav-group"><div class="nav-group-header" onclick="toggleMenu(this)"><i data-lucide="settings"></i><span>系统管理</span><i data-lucide="chevron-right" class="arrow"></i></div><div class="nav-group-body"><a href="#" class="nav-item"><span>用户管理</span></a><a href="#" class="nav-item"><span>角色管理</span></a><a href="#" class="nav-item"><span>菜单管理</span></a><a href="#" class="nav-item"><span>字典管理</span></a></div></div>
+    </nav>
+    <div class="sidebar-footer"><div class="avatar">A</div><div class="user-info"><div class="user-name">Admin</div><div class="user-role">系统管理员</div></div></div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="breadcrumb">
+          <a href="index.html">首页</a><span class="sep">/</span><span class="current">车间管理</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box" style="width:220px"><i data-lucide="search"></i><input type="text" placeholder="搜索车间..."></div>
+        <button class="btn btn-primary btn-sm"><i data-lucide="plus"></i> 新增车间</button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- Filter Bar -->
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex gap-2">
+          <button class="btn btn-outline btn-sm" style="background:#FFF7ED;border-color:#F97316;color:#F97316">全部 (3)</button>
+          <button class="btn btn-outline btn-sm">挤出车间 (2)</button>
+          <button class="btn btn-outline btn-sm">辅助车间 (1)</button>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-ghost btn-sm"><i data-lucide="grid-3x3"></i></button>
+          <button class="btn btn-ghost btn-sm"><i data-lucide="list"></i></button>
+        </div>
+      </div>
+
+      <!-- Workshop Cards -->
+      <div class="grid-3 mb-6">
+        <!-- WS001 -->
+        <div class="workshop-card accent" onclick="toggleExpand(this)">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h4>一号挤出车间</h4>
+              <div class="code">WS001</div>
+            </div>
+            <span class="badge badge-success">正常</span>
+          </div>
+          <div class="meta">
+            <div class="meta-item"><i data-lucide="ruler"></i> 2,500 ㎡</div>
+            <div class="meta-item"><i data-lucide="user"></i> 张三</div>
+          </div>
+          <div class="meta" style="margin-top:8px">
+            <div class="meta-item"><i data-lucide="cable"></i> 4 条产线</div>
+            <div class="meta-item"><i data-lucide="cog"></i> 26 台设备</div>
+          </div>
+          <!-- Expanded: Production Lines -->
+          <div class="expand-content" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid #E2E8F0">
+            <div style="font-size:13px;font-weight:600;color:#64748B;margin-bottom:8px">下属产线</div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#F8FAFC;border-radius:6px;font-size:13px">
+                <div><span class="font-mono" style="color:#94A3B8;margin-right:8px">PL001</span>一号管材产线</div>
+                <div style="color:#94A3B8">6 台设备 · 120 kg/h</div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#F8FAFC;border-radius:6px;font-size:13px">
+                <div><span class="font-mono" style="color:#94A3B8;margin-right:8px">PL002</span>挤出生产线2</div>
+                <div style="color:#94A3B8">6 台设备 · 80 kg/h</div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#F8FAFC;border-radius:6px;font-size:13px">
+                <div><span class="font-mono" style="color:#94A3B8;margin-right:8px">PL003</span>PVC高速管材线</div>
+                <div style="color:#94A3B8">7 台设备 · 1,050 kg/h</div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#F8FAFC;border-radius:6px;font-size:13px">
+                <div><span class="font-mono" style="color:#94A3B8;margin-right:8px">PL004</span>PVC发泡芯层管线</div>
+                <div style="color:#94A3B8">7 台设备 · 500 kg/h</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- WS002 -->
+        <div class="workshop-card info" onclick="toggleExpand(this)">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h4>二号挤出车间</h4>
+              <div class="code">WS002</div>
+            </div>
+            <span class="badge badge-success">正常</span>
+          </div>
+          <div class="meta">
+            <div class="meta-item"><i data-lucide="ruler"></i> 3,000 ㎡</div>
+            <div class="meta-item"><i data-lucide="user"></i> 李四</div>
+          </div>
+          <div class="meta" style="margin-top:8px">
+            <div class="meta-item"><i data-lucide="cable"></i> 4 条产线</div>
+            <div class="meta-item"><i data-lucide="cog"></i> 29 台设备</div>
+          </div>
+          <div class="expand-content" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid #E2E8F0">
+            <div style="font-size:13px;font-weight:600;color:#64748B;margin-bottom:8px">下属产线</div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#F8FAFC;border-radius:6px;font-size:13px">
+                <div><span class="font-mono" style="color:#94A3B8;margin-right:8px">PL005</span>HDPE大口径管材线</div>
+                <div style="color:#94A3B8">8 台设备 · 2,200 kg/h</div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#F8FAFC;border-radius:6px;font-size:13px">
+                <div><span class="font-mono" style="color:#94A3B8;margin-right:8px">PL006</span>HDPE小口径盘管线</div>
+                <div style="color:#94A3B8">7 台设备 · 800 kg/h</div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#F8FAFC;border-radius:6px;font-size:13px">
+                <div><span class="font-mono" style="color:#94A3B8;margin-right:8px">PL007</span>PPR双管产线</div>
+                <div style="color:#94A3B8">7 台设备 · 350 kg/h</div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#F8FAFC;border-radius:6px;font-size:13px">
+                <div><span class="font-mono" style="color:#94A3B8;margin-right:8px">PL008</span>PERT地暖管产线</div>
+                <div style="color:#94A3B8">7 台设备 · 300 kg/h</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- WS003 -->
+        <div class="workshop-card" onclick="toggleExpand(this)">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h4>辅助车间</h4>
+              <div class="code">WS003</div>
+            </div>
+            <span class="badge badge-success">正常</span>
+          </div>
+          <div class="meta">
+            <div class="meta-item"><i data-lucide="ruler"></i> 800 ㎡</div>
+            <div class="meta-item"><i data-lucide="user"></i> 王五</div>
+          </div>
+          <div class="meta" style="margin-top:8px">
+            <div class="meta-item"><i data-lucide="cable"></i> 0 条产线</div>
+            <div class="meta-item"><i data-lucide="cog"></i> 0 台设备</div>
+          </div>
+          <div class="expand-content" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid #E2E8F0">
+            <div style="font-size:13px;color:#94A3B8;text-align:center;padding:16px 0">暂无产线</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit Dialog Mockup -->
+      <div class="card">
+        <div class="card-header">
+          <h3><i data-lucide="edit" style="width:16px;height:16px"></i> 新增/编辑车间 (弹窗原型)</h3>
+        </div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:600px">
+            <div>
+              <label style="display:block;font-size:13px;font-weight:500;color:#64748B;margin-bottom:4px">车间编码 <span style="color:#EF4444">*</span></label>
+              <input type="text" value="WS004" style="width:100%;padding:8px 12px;border:1px solid #E2E8F0;border-radius:6px;font-size:14px;font-family:'Fira Code',monospace;outline:none" readonly>
+            </div>
+            <div>
+              <label style="display:block;font-size:13px;font-weight:500;color:#64748B;margin-bottom:4px">车间名称 <span style="color:#EF4444">*</span></label>
+              <input type="text" placeholder="请输入车间名称" style="width:100%;padding:8px 12px;border:1px solid #E2E8F0;border-radius:6px;font-size:14px;outline:none">
+            </div>
+            <div>
+              <label style="display:block;font-size:13px;font-weight:500;color:#64748B;margin-bottom:4px">车间类型</label>
+              <select style="width:100%;padding:8px 12px;border:1px solid #E2E8F0;border-radius:6px;font-size:14px;outline:none;background:white">
+                <option>EXTRUSION - 挤出</option>
+                <option>AUXILIARY - 辅助</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block;font-size:13px;font-weight:500;color:#64748B;margin-bottom:4px">车间面积 (㎡)</label>
+              <input type="number" placeholder="0.00" style="width:100%;padding:8px 12px;border:1px solid #E2E8F0;border-radius:6px;font-size:14px;outline:none">
+            </div>
+            <div>
+              <label style="display:block;font-size:13px;font-weight:500;color:#64748B;margin-bottom:4px">负责人</label>
+              <input type="text" placeholder="请输入负责人" style="width:100%;padding:8px 12px;border:1px solid #E2E8F0;border-radius:6px;font-size:14px;outline:none">
+            </div>
+            <div>
+              <label style="display:block;font-size:13px;font-weight:500;color:#64748B;margin-bottom:4px">联系电话</label>
+              <input type="text" placeholder="请输入电话" style="width:100%;padding:8px 12px;border:1px solid #E2E8F0;border-radius:6px;font-size:14px;outline:none">
+            </div>
+          </div>
+          <div style="margin-top:20px;display:flex;gap:8px;justify-content:flex-end;max-width:600px">
+            <button class="btn btn-outline">取消</button>
+            <button class="btn btn-primary">确定</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+lucide.createIcons();
+function toggleMenu(header) { header.classList.toggle('open'); header.nextElementSibling.classList.toggle('open'); }
+function toggleExpand(card) {
+  const content = card.querySelector('.expand-content');
+  if (content) {
+    content.style.display = content.style.display === 'none' ? 'block' : 'none';
+  }
+}
+</script>
+</body>
+</html>

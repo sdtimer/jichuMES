@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.production.mapper.MesWorkOrderMapper">
+
+    <resultMap type="com.ruoyi.production.domain.MesWorkOrder" id="MesWorkOrderResult">
+        <id     property="id"            column="id"              />
+        <result property="woCode"        column="wo_code"         />
+        <result property="orderId"       column="order_id"        />
+        <result property="orderCode"     column="order_code"      />
+        <result property="materialId"    column="material_id"     />
+        <result property="materialCode"  column="material_code"   />
+        <result property="materialName"  column="material_name"   />
+        <result property="lineId"        column="line_id"         />
+        <result property="lineName"      column="line_name"       />
+        <result property="shiftId"       column="shift_id"        />
+        <result property="operatorId"    column="operator_id"     />
+        <result property="operatorName"  column="operator_name"   />
+        <result property="plannedQty"    column="planned_qty"     />
+        <result property="completedQty"  column="completed_qty"   />
+        <result property="goodQty"       column="good_qty"        />
+        <result property="defectQty"     column="defect_qty"      />
+        <result property="unit"          column="unit"            />
+        <result property="totalWeight"   column="total_weight"    />
+        <result property="totalLength"   column="total_length"    />
+        <result property="plannedStart"  column="planned_start"   />
+        <result property="plannedEnd"    column="planned_end"     />
+        <result property="actualStart"   column="actual_start"    />
+        <result property="actualEnd"     column="actual_end"      />
+        <result property="status"        column="status"          />
+        <result property="dispatchTime"  column="dispatch_time"   />
+        <result property="dispatchBy"    column="dispatch_by"     />
+        <result property="completeTime"  column="complete_time"   />
+        <result property="priority"      column="priority"        />
+        <result property="createBy"      column="create_by"       />
+        <result property="createTime"    column="create_time"     />
+        <result property="updateBy"      column="update_by"       />
+        <result property="updateTime"    column="update_time"     />
+        <result property="remark"        column="remark"          />
+    </resultMap>
+
+    <sql id="selectWorkOrderVo">
+        select id, wo_code, order_id, order_code,
+               material_id, material_code, material_name,
+               line_id, line_name, shift_id,
+               operator_id, operator_name,
+               planned_qty, completed_qty, good_qty, defect_qty, unit,
+               total_weight, total_length,
+               planned_start, planned_end, actual_start, actual_end,
+               status, dispatch_time, dispatch_by, complete_time, priority,
+               create_by, create_time, update_by, update_time, remark
+        from mes_work_order
+    </sql>
+
+    <select id="selectWorkOrderList" parameterType="com.ruoyi.production.domain.MesWorkOrder" resultMap="MesWorkOrderResult">
+        <include refid="selectWorkOrderVo"/>
+        <where>
+            del_flag = 0
+            <if test="woCode != null and woCode != ''">
+                AND wo_code like concat('%', #{woCode}, '%')
+            </if>
+            <if test="orderId != null">
+                AND order_id = #{orderId}
+            </if>
+            <if test="orderCode != null and orderCode != ''">
+                AND order_code like concat('%', #{orderCode}, '%')
+            </if>
+            <if test="materialId != null">
+                AND material_id = #{materialId}
+            </if>
+            <if test="lineId != null">
+                AND line_id = #{lineId}
+            </if>
+            <if test="operatorId != null">
+                AND operator_id = #{operatorId}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="params.beginTime != null and params.beginTime != ''">
+                AND actual_start &gt;= #{params.beginTime}
+            </if>
+            <if test="params.endTime != null and params.endTime != ''">
+                AND actual_end &lt;= #{params.endTime}
+            </if>
+        </where>
+        order by priority desc, create_time desc
+    </select>
+
+    <select id="selectWorkOrderById" parameterType="Long" resultMap="MesWorkOrderResult">
+        <include refid="selectWorkOrderVo"/>
+        where id = #{id} and del_flag = 0
+    </select>
+
+    <select id="selectByOrderId" parameterType="Long" resultMap="MesWorkOrderResult">
+        <include refid="selectWorkOrderVo"/>
+        where order_id = #{orderId} and del_flag = 0
+        order by create_time
+    </select>
+
+    <select id="sumPlannedQtyByOrderId" parameterType="Long" resultType="java.math.BigDecimal">
+        select IFNULL(sum(planned_qty), 0) from mes_work_order
+        where order_id = #{orderId} and del_flag = 0 and status != 'CLOSED'
+    </select>
+
+    <select id="countByLineAndStatus" resultType="int">
+        select count(*) from mes_work_order
+        where line_id = #{lineId} and status = #{status} and del_flag = 0
+    </select>
+
+    <select id="checkWoCodeUnique" parameterType="String" resultMap="MesWorkOrderResult">
+        <include refid="selectWorkOrderVo"/>
+        where wo_code = #{woCode} and del_flag = 0 limit 1
+    </select>
+
+    <insert id="insertWorkOrder" parameterType="com.ruoyi.production.domain.MesWorkOrder" useGeneratedKeys="true" keyProperty="id">
+        insert into mes_work_order(
+            <if test="woCode != null and woCode != ''">wo_code,</if>
+            <if test="orderId != null">order_id,</if>
+            <if test="orderCode != null and orderCode != ''">order_code,</if>
+            <if test="materialId != null">material_id,</if>
+            <if test="materialCode != null and materialCode != ''">material_code,</if>
+            <if test="materialName != null and materialName != ''">material_name,</if>
+            <if test="lineId != null">line_id,</if>
+            <if test="lineName != null and lineName != ''">line_name,</if>
+            <if test="shiftId != null">shift_id,</if>
+            <if test="operatorId != null">operator_id,</if>
+            <if test="operatorName != null and operatorName != ''">operator_name,</if>
+            <if test="plannedQty != null">planned_qty,</if>
+            <if test="completedQty != null">completed_qty,</if>
+            <if test="goodQty != null">good_qty,</if>
+            <if test="defectQty != null">defect_qty,</if>
+            <if test="unit != null and unit != ''">unit,</if>
+            <if test="totalWeight != null">total_weight,</if>
+            <if test="totalLength != null">total_length,</if>
+            <if test="plannedStart != null">planned_start,</if>
+            <if test="plannedEnd != null">planned_end,</if>
+            <if test="actualStart != null">actual_start,</if>
+            <if test="actualEnd != null">actual_end,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="dispatchTime != null">dispatch_time,</if>
+            <if test="dispatchBy != null and dispatchBy != ''">dispatch_by,</if>
+            <if test="completeTime != null">complete_time,</if>
+            <if test="priority != null">priority,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        )values(
+            <if test="woCode != null and woCode != ''">#{woCode},</if>
+            <if test="orderId != null">#{orderId},</if>
+            <if test="orderCode != null and orderCode != ''">#{orderCode},</if>
+            <if test="materialId != null">#{materialId},</if>
+            <if test="materialCode != null and materialCode != ''">#{materialCode},</if>
+            <if test="materialName != null and materialName != ''">#{materialName},</if>
+            <if test="lineId != null">#{lineId},</if>
+            <if test="lineName != null and lineName != ''">#{lineName},</if>
+            <if test="shiftId != null">#{shiftId},</if>
+            <if test="operatorId != null">#{operatorId},</if>
+            <if test="operatorName != null and operatorName != ''">#{operatorName},</if>
+            <if test="plannedQty != null">#{plannedQty},</if>
+            <if test="completedQty != null">#{completedQty},</if>
+            <if test="goodQty != null">#{goodQty},</if>
+            <if test="defectQty != null">#{defectQty},</if>
+            <if test="unit != null and unit != ''">#{unit},</if>
+            <if test="totalWeight != null">#{totalWeight},</if>
+            <if test="totalLength != null">#{totalLength},</if>
+            <if test="plannedStart != null">#{plannedStart},</if>
+            <if test="plannedEnd != null">#{plannedEnd},</if>
+            <if test="actualStart != null">#{actualStart},</if>
+            <if test="actualEnd != null">#{actualEnd},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="dispatchTime != null">#{dispatchTime},</if>
+            <if test="dispatchBy != null and dispatchBy != ''">#{dispatchBy},</if>
+            <if test="completeTime != null">#{completeTime},</if>
+            <if test="priority != null">#{priority},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        )
+    </insert>
+
+    <update id="updateWorkOrder" parameterType="com.ruoyi.production.domain.MesWorkOrder">
+        update mes_work_order
+        <set>
+            <if test="orderId != null">order_id = #{orderId},</if>
+            <if test="orderCode != null">order_code = #{orderCode},</if>
+            <if test="materialId != null">material_id = #{materialId},</if>
+            <if test="materialCode != null">material_code = #{materialCode},</if>
+            <if test="materialName != null">material_name = #{materialName},</if>
+            <if test="lineId != null">line_id = #{lineId},</if>
+            <if test="lineName != null">line_name = #{lineName},</if>
+            <if test="shiftId != null">shift_id = #{shiftId},</if>
+            <if test="operatorId != null">operator_id = #{operatorId},</if>
+            <if test="operatorName != null">operator_name = #{operatorName},</if>
+            <if test="plannedQty != null">planned_qty = #{plannedQty},</if>
+            <if test="completedQty != null">completed_qty = #{completedQty},</if>
+            <if test="goodQty != null">good_qty = #{goodQty},</if>
+            <if test="defectQty != null">defect_qty = #{defectQty},</if>
+            <if test="unit != null">unit = #{unit},</if>
+            <if test="totalWeight != null">total_weight = #{totalWeight},</if>
+            <if test="totalLength != null">total_length = #{totalLength},</if>
+            <if test="plannedStart != null">planned_start = #{plannedStart},</if>
+            <if test="plannedEnd != null">planned_end = #{plannedEnd},</if>
+            <if test="actualStart != null">actual_start = #{actualStart},</if>
+            <if test="actualEnd != null">actual_end = #{actualEnd},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="dispatchTime != null">dispatch_time = #{dispatchTime},</if>
+            <if test="dispatchBy != null">dispatch_by = #{dispatchBy},</if>
+            <if test="completeTime != null">complete_time = #{completeTime},</if>
+            <if test="priority != null">priority = #{priority},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="increaseProgressAtomically">
+        update mes_work_order
+        set completed_qty = IFNULL(completed_qty, 0) + #{outputQty},
+            good_qty = IFNULL(good_qty, 0) + #{goodQty},
+            defect_qty = IFNULL(defect_qty, 0) + #{defectQty},
+            total_weight = IFNULL(total_weight, 0) + #{weight},
+            total_length = IFNULL(total_length, 0) + #{length},
+            update_time = sysdate()
+        where id = #{id}
+          and del_flag = 0
+          and status in ('IN_PROGRESS', 'PAUSED')
+          and (IFNULL(completed_qty, 0) + #{outputQty}) &lt;= planned_qty
+    </update>
+
+    <update id="startIfLineAvailable">
+        update mes_work_order
+        set status = 'IN_PROGRESS',
+            actual_start = #{actualStart},
+            update_time = sysdate()
+        where id = #{id}
+          and del_flag = 0
+          and status = 'DISPATCHED'
+          and (
+            #{lineId} is null
+            or not exists (
+                select 1
+                from (select id, line_id, status, del_flag from mes_work_order) w
+                where w.line_id = #{lineId}
+                  and w.status = 'IN_PROGRESS'
+                  and w.del_flag = 0
+                  and w.id != #{id}
+            )
+          )
+    </update>
+
+    <update id="deleteWorkOrderByIds" parameterType="Long">
+        update mes_work_order set del_flag = 1 where id in
+        <foreach collection="array" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <update id="closeWorkOrdersByOrderId" parameterType="Long">
+        update mes_work_order set status = 'CLOSED', update_time = sysdate()
+        where order_id = #{orderId} and del_flag = 0
+        and status not in ('COMPLETED', 'CLOSED')
+    </update>
+
+</mapper>

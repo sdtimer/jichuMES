@@ -1,0 +1,18 @@
+id,module,severity,file,line,symptom,impact,fix_suggestion,owner,status
+BASE-001,basedata,P1,/Users/timer/2026开发/挤出MES系统/Dev/mes-server/mes-basedata/src/main/java/com/ruoyi/basedata/service/impl/MesMaterialServiceImpl.java,59,删除物料无引用校验,可能产生悬挂生产订单与统计偏差,删除前增加订单/工单引用计数校验,codex,FIXED
+BASE-002,basedata,P2,/Users/timer/2026开发/挤出MES系统/Dev/mes-server/mes-basedata/src/main/java/com/ruoyi/basedata/service/impl/MesEmployeeServiceImpl.java,59,删除员工无引用校验,操作员追溯链路断裂,增加工单/报工引用校验并限制删除,codex,FIXED
+PROD-001,production,P1,/Users/timer/2026开发/挤出MES系统/Dev/mes-ui/src/views/mes/production/report/index.vue,101,前端提交workOrderId而非woId,报工提交可能失败或写入错误,前后端统一使用woId并补契约测试,codex,FIXED
+PROD-002,production,P1,/Users/timer/2026开发/挤出MES系统/Dev/mes-ui/src/views/mes/production/workorder/index.vue,544,工单详情查询报工参数错误,详情报工记录可能为空,改为woId或调用/wo/{id}接口,codex,FIXED
+PROD-003,production,P1,/Users/timer/2026开发/挤出MES系统/Dev/mes-server/mes-production/src/main/java/com/ruoyi/production/service/impl/MesWorkReportServiceImpl.java,75,报工先查后改无并发保护,并发下可超计划累计,引入乐观锁或原子更新条件,codex,FIXED
+PROD-004,production,P1,/Users/timer/2026开发/挤出MES系统/Dev/mes-server/mes-production/src/main/java/com/ruoyi/production/service/impl/MesWorkOrderServiceImpl.java,216,开工前计数检查无锁,同产线可能并发开工多单,事务加锁或唯一约束策略,codex,FIXED
+PROD-005,production,P2,/Users/timer/2026开发/挤出MES系统/Dev/mes-ui/src/views/mes/production/report/index.vue,49,日期筛选控件未映射后端参数,用户筛选失效与导出偏差,将queryDateRange映射到params.beginTime/endTime,codex,FIXED
+PROD-006,production,P2,/Users/timer/2026开发/挤出MES系统/Dev/mes-server/mes-production/src/main/java/com/ruoyi/production/service/impl/MesWorkReportServiceImpl.java,58,未校验良品+不良与产出一致性,良品率口径失真,新增数量一致性校验规则,codex,FIXED
+PROD-007,production,P2,/Users/timer/2026开发/挤出MES系统/Dev/mes-server/mes-production/src/main/java/com/ruoyi/production/service/impl/MesProductionOrderServiceImpl.java,102,订单编辑未复用创建校验,可写入非法计划数量/日期,抽取统一校验在创建与编辑复用,codex,FIXED
+QUAL-001,quality,P1,/Users/timer/2026开发/挤出MES系统/Dev/mes-server/mes-quality/src/main/java/com/ruoyi/quality/service/impl/MesExceptionServiceImpl.java,192,批量删除异常未校验状态,可删除处理中/已关闭异常影响审计,批量删除复用单条状态校验,codex,FIXED
+QUAL-002,quality,P2,/Users/timer/2026开发/挤出MES系统/Dev/mes-server/mes-quality/src/main/java/com/ruoyi/quality/service/impl/MesQualityCheckServiceImpl.java,120,质检数量字段缺少一致性校验,质检统计与异常触发不准确,校验passQty+failQty与sampleQty关系,codex,FIXED
+RPT-001,report,P1,/Users/timer/2026开发/挤出MES系统/Dev/mes-server/mes-report/src/main/resources/mapper/report/MesReportMapper.xml,61,看板异常状态筛选值过时,待处理异常计数失真,改为REPORTED/ASSIGNED/HANDLING并统一状态字典,codex,FIXED
+RPT-002,report,P1,/Users/timer/2026开发/挤出MES系统/Dev/mes-server/mes-report/src/main/resources/mapper/report/MesReportMapper.xml,37,时间列函数过滤导致索引失效,报表慢查询与导出超时风险,改为时间范围查询避免函数包裹列,codex,FIXED
+RPT-003,report,P2,/Users/timer/2026开发/挤出MES系统/Dev/mes-server/mes-report/src/main/java/com/ruoyi/report/service/impl/MesReportServiceImpl.java,90,日期解析异常被静默吞掉,错误输入无法及时暴露,非法日期直接抛业务异常,codex,FIXED
+SYS-001,system-support,P1,/Users/timer/2026开发/挤出MES系统/Dev/mes-server/mes-framework/src/main/java/com/ruoyi/framework/config/SecurityConfig.java,116,/profile/**匿名开放,上传附件可被未登录访问导致泄露风险,改为鉴权访问或签名URL,codex,FIXED
+SYS-002,system-support,P2,/Users/timer/2026开发/挤出MES系统/Dev/mes-ui/src/utils/request.js,70,请求拦截器错误分支未return,reject链不稳定导致错误处理不一致,return Promise.reject(error),codex,FIXED
+CROSS-001,cross-module,P1,/Users/timer/2026开发/挤出MES系统/Dev/mes-server/sql/mes_schema_reverse.sql,229,逆向脚本缺失mes_exception.line_id索引,异常按产线统计性能下降,补迁移脚本并在CI加入schema diff检查,codex,FIXED

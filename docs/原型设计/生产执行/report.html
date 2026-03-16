@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>报工记录 - Liansu MES</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fira+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .filter-bar {
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .filter-bar .filter-label { font-size: 13px; font-weight: 500; color: var(--text-light); }
+    .filter-bar select, .filter-bar input[type="text"], .filter-bar input[type="date"] {
+      padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius);
+      font-size: 13px; font-family: inherit; color: var(--text); background: white; outline: none;
+    }
+    .filter-bar select:focus, .filter-bar input:focus { border-color: var(--accent); }
+    .filter-bar .spacer { flex: 1; }
+
+    .toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+
+    .dialog-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4); z-index: 300; display: none; align-items: center; justify-content: center; }
+    .dialog-overlay.open { display: flex; }
+    .dialog { background: var(--bg-card); border-radius: var(--radius-lg); width: 640px; max-height: 85vh; overflow-y: auto; box-shadow: var(--shadow-lg); }
+    .dialog-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .dialog-header h3 { font-size: 16px; font-weight: 600; }
+    .dialog-body { padding: 24px; }
+    .dialog-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+    .dialog-close { background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 20px; }
+
+    .info-banner { background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: var(--radius); padding: 12px 16px; margin-bottom: 20px; font-size: 13px; color: #1E40AF; }
+    .info-banner .remaining { font-weight: 700; color: var(--accent); }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .form-row.col-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+    .form-label .required { color: var(--danger); }
+    .form-input, .form-select, .form-textarea {
+      width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius);
+      font-size: 14px; font-family: inherit; color: var(--text); background: white; outline: none;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+    .form-textarea { resize: vertical; min-height: 60px; }
+
+    /* Validation hint */
+    .form-hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .form-hint.error { color: var(--danger); }
+
+    /* Progress preview */
+    .progress-preview {
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 16px; margin-top: 16px;
+    }
+    .progress-preview .pp-title { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+    .progress-preview .pp-row { display: flex; align-items: center; gap: 12px; }
+    .progress-preview .pp-bar { flex: 1; }
+    .progress-preview .pp-pct { font-size: 18px; font-weight: 700; color: var(--success); }
+
+    .pagination { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 16px; font-size: 13px; color: var(--text-light); }
+    .page-btn { padding: 4px 10px; border: 1px solid var(--border); border-radius: 4px; background: white; cursor: pointer; font-size: 13px; }
+    .page-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">M</div>
+      <div><h1>Liansu MES</h1><div class="subtitle">Manufacturing Execution</div></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="../index.html" class="nav-item" style="margin-bottom:8px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>生产看板</span>
+      </a>
+      <a href="../基础数据管理/index.html" class="nav-item" style="margin-bottom:12px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        <span>基础数据</span>
+      </a>
+      <div class="nav-section">Production</div>
+      <div class="nav-group">
+        <div class="nav-group-header" onclick="this.classList.toggle('open');this.nextElementSibling.classList.toggle('open')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          <span>生产计划</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg>
+        </div>
+        <div class="nav-group-body">
+          <a class="nav-item" href="../生产计划/order.html"><span>生产订单</span></a>
+          <a class="nav-item" href="../生产计划/workorder.html"><span>工单管理</span></a>
+        </div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-header open" onclick="this.classList.toggle('open');this.nextElementSibling.classList.toggle('open')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+          <span>生产执行</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg>
+        </div>
+        <div class="nav-group-body open">
+          <a class="nav-item" href="execution.html"><span>生产操作</span></a>
+          <a class="nav-item active"><span>报工记录</span></a>
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="avatar">A</div>
+      <div class="user-info"><div class="user-name">Admin</div><div class="user-role">系统管理员</div></div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="breadcrumb"><a href="#">生产执行</a><span class="sep">/</span><span class="current">报工记录</span></div>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <!-- KPI Cards -->
+      <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr);">
+        <div class="kpi-card">
+          <div class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg></div>
+          <div class="kpi-info"><div class="kpi-label">今日报工次数</div><div class="kpi-value">18</div></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></div>
+          <div class="kpi-info"><div class="kpi-label">今日总产出</div><div class="kpi-value">1,250 <span style="font-size:14px;font-weight:400;color:var(--text-light)">m</span></div></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+          <div class="kpi-info"><div class="kpi-label">今日良品率</div><div class="kpi-value">97.2<span style="font-size:14px;font-weight:400;color:var(--text-light)">%</span></div></div>
+        </div>
+      </div>
+
+      <!-- Filter -->
+      <div class="filter-bar">
+        <span class="filter-label">筛选：</span>
+        <input type="text" placeholder="报工编码" style="width:160px">
+        <input type="text" placeholder="工单编码" style="width:160px">
+        <select style="width:120px"><option>全部类型</option><option>正常报工</option><option>补报</option></select>
+        <select style="width:120px"><option>全部来源</option><option>手动</option><option>IOT</option></select>
+        <input type="date" style="width:140px">
+        <span style="color:var(--text-muted)">~</span>
+        <input type="date" style="width:140px">
+        <div class="spacer"></div>
+        <button class="btn btn-ghost btn-sm">重置</button>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <button class="btn btn-primary btn-sm" onclick="document.getElementById('reportDialog').classList.add('open')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 4v16m8-8H4"/></svg> 报工
+        </button>
+        <button class="btn btn-outline btn-sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg> 导出
+        </button>
+      </div>
+
+      <!-- Table -->
+      <div class="card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>报工编码</th>
+              <th>工单编码</th>
+              <th>操作员</th>
+              <th>类型</th>
+              <th>产出</th>
+              <th>良品</th>
+              <th>不良</th>
+              <th>单位</th>
+              <th>重量(kg)</th>
+              <th>长度(m)</th>
+              <th>来源</th>
+              <th>报工时间</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="font-mono" style="font-size:13px">WR202602100001</td>
+              <td class="font-mono" style="font-size:13px">WO202602100001</td>
+              <td>张三</td>
+              <td><span class="badge badge-slate">正常</span></td>
+              <td>60</td>
+              <td style="color:var(--success);font-weight:600">59</td>
+              <td style="color:var(--danger);font-weight:600">1</td>
+              <td>m</td>
+              <td>36.5</td>
+              <td>60.0</td>
+              <td><span class="badge badge-slate">手动</span></td>
+              <td>2026-02-10 10:00</td>
+            </tr>
+            <tr>
+              <td class="font-mono" style="font-size:13px">WR202602100002</td>
+              <td class="font-mono" style="font-size:13px">WO202602100001</td>
+              <td>张三</td>
+              <td><span class="badge badge-slate">正常</span></td>
+              <td>50</td>
+              <td style="color:var(--success);font-weight:600">48</td>
+              <td style="color:var(--danger);font-weight:600">2</td>
+              <td>m</td>
+              <td>30.2</td>
+              <td>50.0</td>
+              <td><span class="badge badge-success">IOT</span></td>
+              <td>2026-02-10 12:00</td>
+            </tr>
+            <tr>
+              <td class="font-mono" style="font-size:13px">WR202602100003</td>
+              <td class="font-mono" style="font-size:13px">WO202602100001</td>
+              <td>张三</td>
+              <td><span class="badge badge-slate">正常</span></td>
+              <td>50</td>
+              <td style="color:var(--success);font-weight:600">49</td>
+              <td style="color:var(--danger);font-weight:600">1</td>
+              <td>m</td>
+              <td>30.0</td>
+              <td>50.0</td>
+              <td><span class="badge badge-slate">手动</span></td>
+              <td>2026-02-10 15:00</td>
+            </tr>
+            <tr>
+              <td class="font-mono" style="font-size:13px">WR202602100004</td>
+              <td class="font-mono" style="font-size:13px">WO202602100004</td>
+              <td>王五</td>
+              <td><span class="badge badge-warning">补报</span></td>
+              <td>120</td>
+              <td style="color:var(--success);font-weight:600">118</td>
+              <td style="color:var(--danger);font-weight:600">2</td>
+              <td>m</td>
+              <td>72.0</td>
+              <td>120.0</td>
+              <td><span class="badge badge-slate">手动</span></td>
+              <td>2026-02-10 16:30</td>
+            </tr>
+            <tr>
+              <td class="font-mono" style="font-size:13px">WR202602100005</td>
+              <td class="font-mono" style="font-size:13px">WO202602100005</td>
+              <td>张三</td>
+              <td><span class="badge badge-slate">正常</span></td>
+              <td>80</td>
+              <td style="color:var(--success);font-weight:600">78</td>
+              <td style="color:var(--danger);font-weight:600">2</td>
+              <td>m</td>
+              <td>48.5</td>
+              <td>80.0</td>
+              <td><span class="badge badge-success">IOT</span></td>
+              <td>2026-02-10 09:00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <span>共 42 条</span>
+        <button class="page-btn">&lt;</button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">3</button>
+        <button class="page-btn">4</button>
+        <button class="page-btn">5</button>
+        <button class="page-btn">&gt;</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Report Dialog -->
+<div class="dialog-overlay" id="reportDialog" onclick="this.classList.remove('open')">
+  <div class="dialog" onclick="event.stopPropagation()">
+    <div class="dialog-header"><h3>提交报工</h3><button class="dialog-close" onclick="document.getElementById('reportDialog').classList.remove('open')">&times;</button></div>
+    <div class="dialog-body">
+      <!-- Work Order Context -->
+      <div class="form-row">
+        <div class="form-group full">
+          <label class="form-label">工单 <span class="required">*</span></label>
+          <select class="form-select" id="woSelect" onchange="updateContext()">
+            <option value="">请选择工单</option>
+            <option value="wo1" selected>WO202602100001 - PE Pipe DN110 (挤出线1)</option>
+            <option value="wo2">WO202602100004 - PPR Pipe DN20 (挤出线3)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Context Banner -->
+      <div class="info-banner" id="contextBanner">
+        <div style="display:flex;justify-content:space-between;align-items:center;width:100%">
+          <div><strong>WO202602100001</strong> &middot; PE Pipe DN110 &middot; 挤出线1 &middot; 张三</div>
+          <div>进度: 160/200 &middot; 剩余可报: <span class="remaining">40</span></div>
+        </div>
+      </div>
+
+      <div class="form-row col-3">
+        <div>
+          <label class="form-label">产出数量 <span class="required">*</span></label>
+          <input class="form-input" type="number" placeholder="0.00" id="outputQty" oninput="validateQty()">
+          <div class="form-hint" id="qtyHint">剩余可报: 40</div>
+        </div>
+        <div>
+          <label class="form-label">良品数</label>
+          <input class="form-input" type="number" placeholder="0.00" id="goodQty" oninput="validateQty()">
+        </div>
+        <div>
+          <label class="form-label">不良数</label>
+          <input class="form-input" type="number" placeholder="0.00" id="defectQty" oninput="validateQty()">
+          <div class="form-hint" id="sumHint"></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div><label class="form-label">重量(kg)</label><input class="form-input" type="number" placeholder="0.000"></div>
+        <div><label class="form-label">长度(m)</label><input class="form-input" type="number" placeholder="0.00"></div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label class="form-label">报工类型</label>
+          <div style="display:flex;gap:16px;padding-top:4px">
+            <label style="font-size:14px;display:flex;align-items:center;gap:4px;cursor:pointer"><input type="radio" name="rType" checked> 正常报工</label>
+            <label style="font-size:14px;display:flex;align-items:center;gap:4px;cursor:pointer"><input type="radio" name="rType"> 补报</label>
+          </div>
+        </div>
+        <div>
+          <label class="form-label">数据来源</label>
+          <div style="display:flex;gap:16px;padding-top:4px">
+            <label style="font-size:14px;display:flex;align-items:center;gap:4px;cursor:pointer"><input type="radio" name="dSource" checked> 手动</label>
+            <label style="font-size:14px;display:flex;align-items:center;gap:4px;cursor:pointer"><input type="radio" name="dSource"> IOT</label>
+          </div>
+        </div>
+      </div>
+      <div style="margin-bottom:16px">
+        <label class="form-label">备注</label>
+        <textarea class="form-textarea" placeholder="请输入内容"></textarea>
+      </div>
+
+      <!-- Progress Preview -->
+      <div class="progress-preview">
+        <div class="pp-title">报工后工单进度预览</div>
+        <div class="pp-row">
+          <div class="pp-bar">
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-light);margin-bottom:4px">
+              <span>当前: 160</span><span>报工后: <strong id="afterQty">160</strong> / 200</span>
+            </div>
+            <div class="progress-bar" style="height:8px"><div class="fill green" style="width:80%" id="previewBar"></div></div>
+          </div>
+          <div class="pp-pct" id="previewPct">80%</div>
+        </div>
+      </div>
+    </div>
+    <div class="dialog-footer">
+      <button class="btn btn-outline" onclick="document.getElementById('reportDialog').classList.remove('open')">取消</button>
+      <button class="btn btn-primary" onclick="document.getElementById('reportDialog').classList.remove('open')">提交报工</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function validateQty() {
+  var output = parseFloat(document.getElementById('outputQty').value) || 0;
+  var good = parseFloat(document.getElementById('goodQty').value) || 0;
+  var defect = parseFloat(document.getElementById('defectQty').value) || 0;
+  var sumHint = document.getElementById('sumHint');
+  if (good + defect > 0 && Math.abs(good + defect - output) > 0.01) {
+    sumHint.textContent = '良品+不良 (' + (good+defect) + ') != 产出 (' + output + ')';
+    sumHint.className = 'form-hint error';
+  } else {
+    sumHint.textContent = '';
+    sumHint.className = 'form-hint';
+  }
+  // Update preview
+  var current = 160;
+  var planned = 200;
+  var after = current + output;
+  var pct = Math.min(100, (after / planned * 100)).toFixed(1);
+  document.getElementById('afterQty').textContent = after;
+  document.getElementById('previewPct').textContent = pct + '%';
+  document.getElementById('previewBar').style.width = pct + '%';
+}
+function updateContext() {
+  // Simplified demo
+}
+</script>
+</body>
+</html>
